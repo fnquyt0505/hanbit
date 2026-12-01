@@ -38,6 +38,7 @@ public sealed class SeoController(IContentRepository contentRepository, IOptions
         var baseUrl = siteOptions.Value.ResolveBaseUrl(Request);
         var paths = new List<string> { "/", "/hangul", "/learn" };
         paths.AddRange(HangulGroupInfo.All.Select(g => $"/hangul/{g.Slug}"));
+        paths.Add("/hangul/patchim");
         foreach (var course in await contentRepository.GetCoursesAsync(cancellationToken))
         {
             paths.Add($"/learn/{course.Slug}");

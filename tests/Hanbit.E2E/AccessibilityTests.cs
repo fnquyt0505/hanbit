@@ -14,7 +14,7 @@ public class AccessibilityTests(WebServerFixture server)
 {
     private static readonly string[] Pages =
     [
-        "/", "/dashboard", "/hangul", "/hangul/phu-am", "/learn", "/learn/beginner", "/learn/beginner/chao-hoi", "/learn/snu-1a/cai-nay-la-gi",
+        "/", "/dashboard", "/hangul", "/hangul/phu-am", "/hangul/patchim", "/learn", "/learn/beginner", "/learn/beginner/chao-hoi", "/learn/snu-1a/cai-nay-la-gi",
         "/review", "/profile", "/nguon-du-lieu", "/trang-chua-co", "/offline",
     ];
 
