@@ -1,0 +1,105 @@
+// Khóa SNU 1A · Bài 1 (theo chủ đề 1과 안녕하세요? của giáo trình). Bài tập do AI soạn — người dùng duyệt bản nháp (2026-12-02).
+{
+  "slug": "xin-chao",
+  "title": "Bài 1 · 안녕하세요? — Xin chào",
+  "order": 1,
+  "vocab_ids": [
+    "kd-28415", // 안녕히
+    "kd-70861", // 반갑다
+    "kd-71692", // 이름
+    "kd-58161", // 사람
+    "kd-29699", // 나라
+    "kd-62822", // 어느
+    "kd-17294", // 네
+    "kd-17189", // 아니요
+    "kd-31670", // 학생
+    "kd-62818", // 선생님
+    "kd-88134", // 회사원
+    "kd-20256", // 의사
+    "kd-62256", // 가수
+    "kd-61280", // 기자
+    "kd-62241", // 군인
+    "kd-26621"  // 요리사
+  ],
+  "grammar_ids": ["greetings-annyeong", "particle-eun-neun", "copula-ieyo-yeyo", "copula-imnida", "negative-animnida"],
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "id": "snu1-uisa-yeyo",
+      "prompt": "Điền đuôi câu: 저는 의사___.",
+      "choices": ["이에요", "예요"],
+      "answer_index": 1,
+      "explanation_vi": "의사 không có patchim → 예요."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "snu1-tuan-neun",
+      "prompt": "Điền tiểu từ: 투안 씨___ 베트남 사람이에요.",
+      "choices": ["은", "는"],
+      "answer_index": 1,
+      "explanation_vi": "씨 không có patchim → 는."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "snu1-chao-nguoi-o-lai",
+      "prompt": "Bạn ra về, chào người ở lại thế nào?",
+      "choices": ["안녕히 가세요", "안녕히 계세요"],
+      "answer_index": 1,
+      "explanation_vi": "계세요 = ở lại bình an → nói với người ở lại. 가세요 nói với người đi."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "snu1-gunin-i-animnida",
+      "prompt": "Điền tiểu từ: 저는 군인___ 아닙니다.",
+      "choices": ["이", "가"],
+      "answer_index": 0,
+      "explanation_vi": "군인 có patchim ㄴ → 이 아닙니다."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "snu1-hoi-quoc-tich",
+      "prompt": "Hỏi \"Bạn là người nước nào?\"",
+      "choices": ["어느 나라 사람이에요?", "이름이 뭐예요?", "직업이 뭐예요?"],
+      "answer_index": 0,
+      "explanation_vi": "어느 나라 = nước nào. 이름이 뭐예요? hỏi tên, 직업이 뭐예요? hỏi nghề."
+    },
+    {
+      "type": "listen_choose",
+      "id": "snu1-nghe-yorisa",
+      "audio_ko": "저는 요리사입니다",
+      "choices": ["Tôi là bác sĩ.", "Tôi là đầu bếp.", "Tôi là phóng viên."],
+      "answer_index": 1
+    },
+    {
+      "type": "listen_choose",
+      "id": "snu1-nghe-khong-phai-ca-si",
+      "audio_ko": "저는 가수가 아닙니다",
+      "choices": ["Tôi là ca sĩ.", "Tôi không phải ca sĩ.", "Tôi không phải học sinh."],
+      "answer_index": 1
+    },
+    {
+      "type": "match_pairs",
+      "id": "snu1-noi-nghe-nghiep",
+      "prompt": "Nối nghề nghiệp với nghĩa",
+      "pairs": [
+        { "left": "가수", "right": "ca sĩ" },
+        { "left": "기자", "right": "phóng viên" },
+        { "left": "의사", "right": "bác sĩ" },
+        { "left": "회사원", "right": "nhân viên công ty" },
+        { "left": "군인", "right": "quân nhân" }
+      ]
+    },
+    {
+      "type": "reorder",
+      "id": "snu1-sap-xep-khong-phai-nguoi-nhat",
+      "prompt": "Sắp xếp: \"Tôi không phải người Nhật.\"",
+      "tokens": ["저는", "일본 사람이", "아닙니다."]
+    },
+    {
+      "type": "type_answer",
+      "id": "snu1-go-hoc-sinh-ieyo",
+      "prompt": "Gõ tiếng Hàn: \"Tôi là học sinh.\" (dùng đuôi 이에요/예요)",
+      "accepted_answers": ["저는 학생이에요.", "저는 학생이에요"]
+    }
+  ]
+}

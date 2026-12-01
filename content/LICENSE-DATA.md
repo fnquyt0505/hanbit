@@ -31,5 +31,6 @@ Mã nguồn Hanbit và dữ liệu trong `content/` có giấy phép **riêng bi
 
 - Do dự án Hanbit tự biên soạn; **không** sao chép từ giáo trình, đề thi TOPIK hay nguồn có bản quyền khác (RULES — mục "AI tuyệt đối không được" #9).
 - Giấy phép: **© Hanbit — giữ mọi quyền (All rights reserved)**. Không được sao chép, phân phối lại hay dùng cho mục đích khác khi chưa có sự đồng ý của chủ dự án. *(Chốt 2026-11-24; có thể chuyển sang giấy phép mở sau này.)*
+- Khóa `courses/snu-1a` + `grammar/snu-1a.json` (2026-12-02): chỉ **bám theo thứ tự chủ đề, danh sách từ và tên điểm ngữ pháp** của giáo trình 서울대 한국어 1A để người học dùng song song với sách; giải thích, câu ví dụ và bài tập đều tự viết — không chép hội thoại, bài đọc, bài tập, nhân vật hay hình ảnh của sách. Đây không phải tài liệu chính thức của Đại học Quốc gia Seoul.
 - Bài học tham chiếu từ vựng bằng `id` (không sao chép), nên phần từ vựng trong bài học vẫn thuộc mục 1.
 - ⚠️ Nếu bài tập **chép nguyên văn** nghĩa/định nghĩa lấy từ krdict (VD lựa chọn "nước" trong `multiple_choice`), phần chữ đó vẫn là dữ liệu CC BY-SA 2.0 KR của mục 1 (ghi công như mục 1); phần còn lại của bài học giữ mọi quyền.

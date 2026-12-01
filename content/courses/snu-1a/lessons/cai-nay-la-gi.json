@@ -1,0 +1,110 @@
+// Khóa SNU 1A · Bài 2 (theo chủ đề 2과 이거는 뭐예요? của giáo trình). Bài tập do AI soạn — người dùng duyệt bản nháp (2026-12-02).
+{
+  "slug": "cai-nay-la-gi",
+  "title": "Bài 2 · 이거는 뭐예요? — Cái này là gì?",
+  "order": 2,
+  "vocab_ids": [
+    "kd-71128", // 이거
+    "kd-62251", // 그거
+    "kd-29739", // 저거
+    "kd-68797", // 있다
+    "kd-89917", // 없다
+    "kd-18259", // 가방
+    "kd-71468", // 책
+    "kd-15252", // 공책
+    "kd-59469", // 볼펜
+    "kd-67785", // 연필
+    "kd-71488", // 지우개
+    "kd-72039", // 책상
+    "kd-71121", // 의자
+    "kd-61329", // 사전
+    "kd-30190", // 시계
+    "kd-65337", // 신문
+    "kd-31484", // 안경
+    "kd-71103", // 우산
+    "kd-69297", // 모자
+    "kd-57332", // 카메라
+    "kd-88425"  // 휴대폰
+  ],
+  "grammar_ids": ["exist-isseoyo-eopseoyo", "demonstrative-igeo", "request-juseyo", "particle-hago-gwa-wa"],
+  "exercises": [
+    {
+      "type": "multiple_choice",
+      "id": "snu2-usan-i",
+      "prompt": "Điền tiểu từ: 우산___ 있어요?",
+      "choices": ["이", "가"],
+      "answer_index": 0,
+      "explanation_vi": "우산 có patchim ㄴ → 이."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "snu2-sigye-ga",
+      "prompt": "Điền tiểu từ: 저는 시계___ 없어요.",
+      "choices": ["이", "가"],
+      "answer_index": 1,
+      "explanation_vi": "시계 không có patchim → 가."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "snu2-jeogeo",
+      "prompt": "Hỏi về một vật ở xa cả bạn và người nghe:",
+      "choices": ["이거는 뭐예요?", "그거는 뭐예요?", "저거는 뭐예요?"],
+      "answer_index": 2,
+      "explanation_vi": "저거 = cái kia, xa cả hai người. 이거 gần người nói, 그거 gần người nghe."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "snu2-uija-wa",
+      "prompt": "Điền tiểu từ: 의자___ 책상",
+      "choices": ["과", "와"],
+      "answer_index": 1,
+      "explanation_vi": "의자 không có patchim → 와."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "snu2-dap-juseyo",
+      "prompt": "Khách nói \"신문 주세요.\" Người bán đưa báo và đáp:",
+      "choices": ["네, 여기 있어요.", "아니요, 신문이에요.", "안녕히 계세요."],
+      "answer_index": 0,
+      "explanation_vi": "여기 있어요 = Đây ạ — câu đáp khi đưa đồ cho người khác."
+    },
+    {
+      "type": "listen_choose",
+      "id": "snu2-nghe-but-bi-tay",
+      "audio_ko": "볼펜하고 지우개 주세요",
+      "choices": ["Cho tôi bút chì và cục tẩy.", "Cho tôi bút bi và cục tẩy.", "Tôi có bút bi và cục tẩy."],
+      "answer_index": 1
+    },
+    {
+      "type": "listen_choose",
+      "id": "snu2-nghe-khong-co-o",
+      "audio_ko": "아니요, 우산이 없어요",
+      "choices": ["Vâng, tôi có ô.", "Không, tôi không có ô.", "Không, đó không phải cái ô."],
+      "answer_index": 1
+    },
+    {
+      "type": "match_pairs",
+      "id": "snu2-noi-do-vat",
+      "prompt": "Nối đồ vật với nghĩa",
+      "pairs": [
+        { "left": "가방", "right": "túi xách" },
+        { "left": "공책", "right": "quyển vở" },
+        { "left": "안경", "right": "kính mắt" },
+        { "left": "우산", "right": "ô, dù" },
+        { "left": "모자", "right": "mũ, nón" }
+      ]
+    },
+    {
+      "type": "reorder",
+      "id": "snu2-sap-xep-tu-dien",
+      "prompt": "Sắp xếp: \"Cái này là từ điển.\"",
+      "tokens": ["이거는", "사전이에요."]
+    },
+    {
+      "type": "type_answer",
+      "id": "snu2-go-cho-toi-bao",
+      "prompt": "Gõ tiếng Hàn: \"Cho tôi tờ báo.\"",
+      "accepted_answers": ["신문 주세요.", "신문 주세요"]
+    }
+  ]
+}

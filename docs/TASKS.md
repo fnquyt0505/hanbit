@@ -92,6 +92,15 @@
 
 - [x] **T10.1** Service worker cache (vỏ app JS/CSS, trang HTML network-first, trang `/offline`), thanh báo offline, dashboard dùng số liệu lần trước, nút tải khóa học, xóa trang đã lưu khi đăng xuất. *(Chờ người dùng thử trên điện thoại.)*
 
+## Giai đoạn 11 — Khóa theo giáo trình SNU 1A
+
+> Chốt 2026-12-02: người dùng học giáo trình 서울대 한국어 1A → **khóa riêng** `snu-1a` "Sơ cấp 1A (theo giáo trình SNU)". Bám theo danh sách từ vựng + điểm ngữ pháp từng bài của sách; giải thích, ví dụ, bài tập **tự viết** (không chép hội thoại, bài đọc, nhân vật, hình của sách). Từ vựng lấy từ 한국어기초사전, người dùng duyệt nghĩa. Mỗi lần soạn 2 bài, người dùng xem bản nháp trước.
+
+- [x] **T11.1** Khóa `snu-1a` + Bài 1 (안녕하세요?) + Bài 2 (이거는 뭐예요?) + trang `/learn` liệt kê khóa. *(Chờ người dùng học thử.)*
+- [ ] **T11.2** Bài 3 (한국어를 공부해요) + Bài 4 (어디에 있어요?).
+- [ ] **T11.3** Bài 5 (주말에 친구를 만났어요) + Bài 6 (얼마예요?).
+- [ ] **T11.4** Bài 7 (날씨가 어떻습니까?) + Bài 8 (영화 볼까요?).
+
 ## Backlog
 
 - Tra từ Hàn–Việt · Khóa 중급 · Luyện dạng đề TOPIK (tự soạn) · MP3 tạo trước (Azure AI Speech) · Admin duyệt nội dung · AI giải thích lỗi.

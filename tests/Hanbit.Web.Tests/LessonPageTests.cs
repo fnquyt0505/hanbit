@@ -51,7 +51,7 @@ public class LessonPageTests(WebApplicationFactory<Program> factory)
     {
         var html = await GetLessonHtmlAsync();
 
-        html.ShouldContain("href=\"/learn/beginner\" aria-current=\"page\"");
+        html.ShouldContain("href=\"/learn\" aria-current=\"page\"");
         html.ShouldContain("data-testid=\"lesson-exit\"");
     }
 

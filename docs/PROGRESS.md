@@ -6,10 +6,10 @@
 
 |                                 |                                                                                                                                                           |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Giai đoạn                     | 10 — PWA offline (P2) |
+| Giai đoạn                     | 11 — Khóa theo giáo trình SNU 1A |
 | Task đang làm                 | —                                                                                                                                                        |
 | Production                      | https://hanbit.onrender.com (Render free, Singapore — ngủ khi không có truy cập, request đầu chậm)                                                |
-| Task tiếp theo                 | **T10.1** chờ người dùng thử trên điện thoại → chọn việc trong Backlog |
+| Task tiếp theo                 | **T11.1** người dùng học thử 2 bài SNU 1A → soạn tiếp bài 3–8 (T11.2) · T10.1 chờ thử trên điện thoại |
 | Việc song song (người dùng) | Tạo monitor UptimeRobot cho `/health` (câu hỏi 14) · (tùy chọn) thêm `docker` làm required check trong ruleset `main-protection` |
 | Blocker                         | —                                                                                                                                                        |
 
@@ -24,6 +24,11 @@
 | Quy ước | Repo, tool, file tạm lớn → đặt trên ổ **D**                                                                                       |
 
 ## ✅ Đã hoàn thành
+
+### 2026-12-02 — T11.1 Khóa "Sơ cấp 1A (theo giáo trình SNU)": bài 1–2
+- Người dùng gửi giáo trình 서울대 한국어 1A (PDF, chỉ đọc trên máy, không đưa vào repo) và chọn tạo **khóa riêng**. Đã làm: khóa `snu-1a` — Bài 1 `xin-chao` (안녕하세요?: 16 từ, 5 ngữ pháp, 10 bài tập) và Bài 2 `cai-nay-la-gi` (이거는 뭐예요?: 21 từ, 4 ngữ pháp, 10 bài tập). Bám theo **danh sách từ + điểm ngữ pháp** của sách; giải thích, ví dụ, bài tập tự viết (không chép hội thoại/bài đọc/nhân vật/hình). `content/grammar/snu-1a.json` thêm 6 điểm: câu chào, `N이/가 아닙니다`, `N이/가 있어요/없어요`, `이거/그거/저거는 N이에요`, `N 주세요`, `N하고 / 과·와`; dùng lại `은/는`, `이에요/예요`, `입니다`. Người dùng duyệt nghĩa 25 từ mới (`vocab-reviews.json`). Tên quốc gia không có trong 한국어기초사전 → chỉ xuất hiện trong ví dụ/bài tập. Trang mới `/learn` liệt kê các khóa; mục "Bài học" trỏ về `/learn`; sitemap thêm `/learn` + khóa mới.
+- Kiểm tra: validator ✅ · build ✅ 0 warning · test ✅ (Web +2: danh sách khóa, khóa SNU đủ 2 bài và mở được; E2E axe thêm `/learn` + bài 2 SNU).
+- Tiếp theo: người dùng học thử → T11.2 soạn bài 3–4
 
 ### 2026-11-29 — T10.1 PWA xem offline
 - Đã làm: `sw.js` cache (vỏ app JS/CSS/lib lưu sẵn khi cài theo `GET /offline/assets.json`; trang HTML mạng trước ≤ 4 s rồi lưu, mất mạng → bản đã lưu → `/offline`; file tĩnh lưu theo đường dẫn bỏ `?v=`; bỏ qua /api, /internal, /tai-khoan, request ghi). `offline.js` (đăng ký SW mọi trang, store `network`, nút **Tải để xem offline** trên trang khóa học, danh sách trang đã lưu trên `/offline`) + `offline-cache.js` (không tác dụng phụ). Thanh báo offline trong layout; dashboard offline dùng số liệu lần trước (`hanbit.summary.v1`) + ghi chú; đăng xuất xóa trang đã lưu + số liệu lần trước. Manifest thêm `id`. E2E: service worker mặc định chặn, test PWA bật riêng.

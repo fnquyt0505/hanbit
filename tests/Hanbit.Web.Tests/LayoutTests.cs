@@ -67,8 +67,8 @@ public class LayoutTests(WebApplicationFactory<Program> factory)
 
     [Theory]
     [InlineData("/dashboard", "/dashboard")]
-    [InlineData("/learn", "/learn/beginner")]
-    [InlineData("/learn/beginner/chao-hoi", "/learn/beginner")]
+    [InlineData("/learn", "/learn")]
+    [InlineData("/learn/beginner/chao-hoi", "/learn")]
     [InlineData("/HANGUL/consonants", "/hangul")]
     [InlineData("/review", "/review")]
     public void MainNavigation_ActiveItem_MatchesPathPrefix(string path, string expectedHref)

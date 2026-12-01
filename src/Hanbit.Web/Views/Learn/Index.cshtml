@@ -1,0 +1,30 @@
+@model IReadOnlyList<Hanbit.Domain.Content.Course>
+@{
+    ViewData["Title"] = "Khóa học";
+    ViewData["Description"] = "Các khóa học tiếng Hàn miễn phí trên Hanbit: từ vựng, ngữ pháp và bài tập cho người Việt.";
+}
+
+<div class="mx-auto max-w-2xl px-4 py-8 sm:py-12">
+    <h1 class="text-3xl font-bold">Khóa học</h1>
+    <p class="mt-2 text-ink-muted">Chọn một khóa để xem lộ trình. Tiến độ của mỗi khóa được lưu riêng.</p>
+
+    @if (Model.Count == 0)
+    {
+        <p class="mt-6 text-ink-muted">Chưa có khóa học nào.</p>
+    }
+    else
+    {
+        <ul class="mt-6 grid gap-4" data-testid="course-index">
+            @foreach (var course in Model)
+            {
+                <li>
+                    <a href="/learn/@course.Slug" class="block rounded-xl border border-border bg-surface p-5 hover:border-secondary" data-course="@course.Slug">
+                        <p class="text-lg font-semibold">@course.Title</p>
+                        <p class="mt-1 text-sm text-ink-muted">@course.Lessons.Count bài học</p>
+                        <p class="mt-2 text-ink-muted">@course.Description</p>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</div>
