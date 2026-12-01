@@ -25,6 +25,10 @@
 
 ## ✅ Đã hoàn thành
 
+### 2026-12-02 — Bảng phụ âm cuối (patchim) trong phần Hangul
+- Người dùng yêu cầu. Đã làm: `Domain/Hangul/Batchim.cs` (tự biên soạn theo 표준 발음법 제8–11항): 7 âm đại diện ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅇ phủ đủ 16 phụ âm cuối đơn, mỗi chữ có ví dụ + cách đọc thực tế; 8 phụ âm cuối kép thường gặp. Trang mới `/hangul/patchim`: thẻ 7 âm (gợi ý đọc cho người Việt, nghe từng ví dụ), nối âm 연음 (6 ví dụ), bảng phụ âm cuối kép + ngoại lệ. Thẻ liên kết trên `/hangul`, sitemap thêm trang.
+- Kiểm tra: build ✅ · format ✅ · test ✅ (Domain +5: đủ 16 chữ đúng một lần, ví dụ thật sự có phụ âm cuối đó, cách đọc dùng đúng âm đại diện, phụ âm cuối kép đọc đúng một trong hai chữ; Web +2; E2E axe thêm `/hangul/patchim`).
+
 ### 2026-12-02 — Bộ chọn giao diện sáng/tối trên mọi trang
 - Người dùng yêu cầu. Trước đây chỉ chọn được ở `/styleguide`. Đã làm: partial `_ThemeSwitcher` (3 kiểu: `full` chữ — hồ sơ + styleguide; `sidebar` 3 biểu tượng màn hình/mặt trời/mặt trăng ở chân sidebar desktop; `header` 1 nút đổi vòng hệ thống → sáng → tối ở header mobile) + `_ThemeIcon`. Mục "Giao diện" mới ở `/profile`. `theme.js`: các bộ chọn trên cùng trang tự đồng bộ qua sự kiện `theme-changed`, thêm `cycle()`. Lưu và áp trước khi vẽ như cũ (`hanbit.settings.v1`).
 - Kiểm tra: build ✅ · format ✅ · test ✅ (E2E +3: sidebar chọn tối giữ qua trang khác, nút header mobile đổi vòng, hồ sơ đổi thì sidebar theo).
