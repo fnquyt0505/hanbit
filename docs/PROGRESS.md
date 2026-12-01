@@ -25,6 +25,10 @@
 
 ## ✅ Đã hoàn thành
 
+### 2026-12-02 — Bộ chọn giao diện sáng/tối trên mọi trang
+- Người dùng yêu cầu. Trước đây chỉ chọn được ở `/styleguide`. Đã làm: partial `_ThemeSwitcher` (3 kiểu: `full` chữ — hồ sơ + styleguide; `sidebar` 3 biểu tượng màn hình/mặt trời/mặt trăng ở chân sidebar desktop; `header` 1 nút đổi vòng hệ thống → sáng → tối ở header mobile) + `_ThemeIcon`. Mục "Giao diện" mới ở `/profile`. `theme.js`: các bộ chọn trên cùng trang tự đồng bộ qua sự kiện `theme-changed`, thêm `cycle()`. Lưu và áp trước khi vẽ như cũ (`hanbit.settings.v1`).
+- Kiểm tra: build ✅ · format ✅ · test ✅ (E2E +3: sidebar chọn tối giữ qua trang khác, nút header mobile đổi vòng, hồ sơ đổi thì sidebar theo).
+
 ### 2026-12-02 — T11.1 Khóa "Sơ cấp 1A (theo giáo trình SNU)": bài 1–2
 - Người dùng gửi giáo trình 서울대 한국어 1A (PDF, chỉ đọc trên máy, không đưa vào repo) và chọn tạo **khóa riêng**. Đã làm: khóa `snu-1a` — Bài 1 `xin-chao` (안녕하세요?: 16 từ, 5 ngữ pháp, 10 bài tập) và Bài 2 `cai-nay-la-gi` (이거는 뭐예요?: 21 từ, 4 ngữ pháp, 10 bài tập). Bám theo **danh sách từ + điểm ngữ pháp** của sách; giải thích, ví dụ, bài tập tự viết (không chép hội thoại/bài đọc/nhân vật/hình). `content/grammar/snu-1a.json` thêm 6 điểm: câu chào, `N이/가 아닙니다`, `N이/가 있어요/없어요`, `이거/그거/저거는 N이에요`, `N 주세요`, `N하고 / 과·와`; dùng lại `은/는`, `이에요/예요`, `입니다`. Người dùng duyệt nghĩa 25 từ mới (`vocab-reviews.json`). Tên quốc gia không có trong 한국어기초사전 → chỉ xuất hiện trong ví dụ/bài tập. Trang mới `/learn` liệt kê các khóa; mục "Bài học" trỏ về `/learn`; sitemap thêm `/learn` + khóa mới.
 - Kiểm tra: validator ✅ · build ✅ 0 warning · test ✅ (Web +2: danh sách khóa, khóa SNU đủ 2 bài và mở được; E2E axe thêm `/learn` + bài 2 SNU).

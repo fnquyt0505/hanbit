@@ -1,0 +1,49 @@
+@model string
+@* Bộ chọn giao diện sáng/tối (theme.js → themeSwitcher). Model: "full" (chữ — hồ sơ, styleguide), "sidebar" (biểu tượng), "header" (1 nút đổi vòng — mobile). *@
+@{
+    var variant = Model;
+    var options = new[]
+    {
+        (Mode: "system", Label: "Theo hệ thống", Short: "Hệ thống"),
+        (Mode: "light", Label: "Sáng", Short: "Sáng"),
+        (Mode: "dark", Label: "Tối", Short: "Tối"),
+    };
+}
+@if (variant == "header")
+{
+    <div x-data="themeSwitcher" class="contents">
+        <button type="button" x-on:click="cycle()" data-testid="header-theme-toggle"
+                x-bind:aria-label="`Giao diện: ${label}. Bấm để đổi`" x-bind:title="`Giao diện: ${label}`" aria-label="Đổi giao diện sáng/tối"
+                class="inline-flex size-10 items-center justify-center rounded-full border border-border text-ink-muted hover:text-ink">
+            <span x-show="mode === 'system'"><partial name="_ThemeIcon" model="@("system")" /></span>
+            <span x-show="mode === 'light'" x-cloak><partial name="_ThemeIcon" model="@("light")" /></span>
+            <span x-show="mode === 'dark'" x-cloak><partial name="_ThemeIcon" model="@("dark")" /></span>
+        </button>
+    </div>
+}
+else
+{
+    var compact = variant == "sidebar";
+    var prefix = compact ? "sidebar-theme-" : "theme-";
+    <div x-data="themeSwitcher" role="radiogroup" aria-label="Chế độ giao diện"
+         class="@(compact ? "flex" : "inline-flex") rounded-full border border-border bg-surface p-1">
+        @foreach (var option in options)
+        {
+            <button type="button" role="radio" data-testid="@(prefix + option.Mode)"
+                    x-on:click="select('@option.Mode')" x-bind:aria-checked="mode === '@option.Mode'"
+                    x-bind:class="mode === '@option.Mode' ? 'bg-secondary text-bg' : 'text-ink-muted hover:text-ink'"
+                    title="@option.Label"
+                    class="@(compact ? "flex flex-1 items-center justify-center py-1.5" : "px-4 py-2 text-sm font-medium") rounded-full">
+                @if (compact)
+                {
+                    <partial name="_ThemeIcon" model="@option.Mode" />
+                    <span class="sr-only">@option.Label</span>
+                }
+                else
+                {
+                    @option.Short
+                }
+            </button>
+        }
+    </div>
+}
