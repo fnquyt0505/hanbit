@@ -36,7 +36,7 @@ public sealed class SeoController(IContentRepository contentRepository, IOptions
     public async Task<IActionResult> Sitemap(CancellationToken cancellationToken)
     {
         var baseUrl = siteOptions.Value.ResolveBaseUrl(Request);
-        var paths = new List<string> { "/", "/hangul" };
+        var paths = new List<string> { "/", "/hangul", "/learn" };
         paths.AddRange(HangulGroupInfo.All.Select(g => $"/hangul/{g.Slug}"));
         foreach (var course in await contentRepository.GetCoursesAsync(cancellationToken))
         {

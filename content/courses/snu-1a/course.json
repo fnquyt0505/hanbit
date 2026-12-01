@@ -1,0 +1,13 @@
+// Khóa bám theo thứ tự chủ đề của giáo trình 서울대 한국어 1A (Seoul National University Korean 1A).
+// Hanbit tự biên soạn giải thích, ví dụ, bài tập — không chép hội thoại/bài đọc/hình ảnh của sách.
+// Từ vựng từ 한국어기초사전 (CC BY-SA 2.0 KR, xem LICENSE-DATA.md).
+{
+  "slug": "snu-1a",
+  "title": "Sơ cấp 1A (theo giáo trình SNU)",
+  "level": "beginner",
+  "description": "Học song song với giáo trình 서울대 한국어 1A: chào hỏi, quốc tịch, nghề nghiệp, đồ vật quanh mình — từ vựng, ngữ pháp và bài tập theo từng bài của sách.",
+  "lessons": [
+    { "slug": "xin-chao", "title": "Bài 1 · 안녕하세요? — Xin chào", "order": 1 },
+    { "slug": "cai-nay-la-gi", "title": "Bài 2 · 이거는 뭐예요? — Cái này là gì?", "order": 2 }
+  ]
+}

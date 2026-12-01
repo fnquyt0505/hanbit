@@ -28,7 +28,7 @@ public static class MainNavigation
     [
         new("Tổng quan", "/dashboard", "/dashboard", NavIcon.Dashboard),
         new("Hangul", "/hangul", "/hangul", NavIcon.Hangul),
-        new("Bài học", "/learn/beginner", "/learn", NavIcon.Learn),
+        new("Bài học", "/learn", "/learn", NavIcon.Learn),
         new("Ôn tập", "/review", "/review", NavIcon.Review),
         new("Hồ sơ", "/profile", "/profile", NavIcon.Profile),
     ];

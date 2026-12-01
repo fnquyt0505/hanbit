@@ -55,7 +55,37 @@ public partial class LearnCourseTests(WebApplicationFactory<Program> factory)
     {
         var html = await GetCourseHtmlAsync();
 
-        html.Split("href=\"/learn/beginner\" aria-current=\"page\"").Length.ShouldBe(3);
+        html.Split("href=\"/learn\" aria-current=\"page\"").Length.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task LearnIndex_ListsAllCourses_AndMarksNavCurrent()
+    {
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync("/learn");
+
+        html.ShouldContain("data-testid=\"course-index\"");
+        html.ShouldContain("href=\"/learn/beginner\"");
+        html.ShouldContain("href=\"/learn/snu-1a\"");
+        html.ShouldContain("Sơ cấp 1A (theo giáo trình SNU)");
+        html.ShouldContain("href=\"/learn\" aria-current=\"page\"");
+    }
+
+    [Fact]
+    public async Task SnuCourse_ListsBothLessonsInOrder_AndEachLessonRenders()
+    {
+        using var client = factory.CreateClient();
+
+        var course = await client.GetStringAsync("/learn/snu-1a");
+        var lessons = LessonStateRegex().Matches(course).Select(m => m.Groups[1].Value).ToList();
+        lessons.ShouldBe(["xin-chao", "cai-nay-la-gi"]);
+
+        foreach (var slug in lessons)
+        {
+            using var response = await client.GetAsync($"/learn/snu-1a/{slug}");
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        }
     }
 
     [Theory]

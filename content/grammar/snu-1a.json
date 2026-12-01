@@ -1,0 +1,79 @@
+// Ngữ pháp khóa "Sơ cấp 1A (theo giáo trình SNU)" — Hanbit tự biên soạn (© Hanbit, xem LICENSE-DATA.md).
+// Chỉ bám theo danh sách điểm ngữ pháp của giáo trình; giải thích và ví dụ tự viết, không chép từ sách.
+// Do AI soạn — người dùng duyệt bản nháp (2026-12-02).
+[
+  {
+    "id": "greetings-annyeong",
+    "pattern": "안녕하세요? · 안녕히 가세요 / 계세요",
+    "meaning_vi": "câu chào khi gặp và khi chia tay",
+    "explanation_vi": "안녕하세요? = Xin chào (dùng được cả sáng, trưa, tối). Dạng trang trọng hơn: 안녕하십니까?. Gặp lần đầu nói thêm 만나서 반가워요 (Rất vui được gặp bạn) hoặc trang trọng 반갑습니다. Khi chia tay có hai câu khác nhau: nói với NGƯỜI ĐI là 안녕히 가세요 (đi bình an), nói với NGƯỜI Ở LẠI là 안녕히 계세요 (ở lại bình an). Nếu cả hai cùng đi thì cùng nói 안녕히 가세요.",
+    "examples": [
+      { "ko": "안녕하세요? 저는 투이예요.", "vi": "Xin chào, tôi là Thùy." },
+      { "ko": "만나서 반가워요.", "vi": "Rất vui được gặp bạn." },
+      { "ko": "안녕히 계세요.", "vi": "Tạm biệt (nói với người ở lại)." },
+      { "ko": "안녕히 가세요.", "vi": "Tạm biệt (nói với người ra về)." }
+    ],
+    "grade": "beginner"
+  },
+  {
+    "id": "negative-animnida",
+    "pattern": "N이 / N가 아닙니다",
+    "meaning_vi": "không phải là N (trang trọng)",
+    "explanation_vi": "Phủ định của N입니다. Danh từ có patchim → N이 아닙니다 (군인이 아닙니다), không có patchim → N가 아닙니다 (가수가 아닙니다). Câu hỏi: N이/가 아닙니까?. Dạng thân mật là N이/가 아니에요. Thường trả lời 아니요 rồi nói điều đúng ngay sau: 아니요, 중국 사람이 아닙니다. 베트남 사람입니다.",
+    "examples": [
+      { "ko": "저는 중국 사람이 아닙니다.", "vi": "Tôi không phải người Trung Quốc." },
+      { "ko": "저는 가수가 아닙니다. 기자입니다.", "vi": "Tôi không phải ca sĩ. Tôi là phóng viên." },
+      { "ko": "흐엉 씨는 의사가 아닙니다.", "vi": "Chị Hương không phải bác sĩ." }
+    ],
+    "grade": "beginner"
+  },
+  {
+    "id": "exist-isseoyo-eopseoyo",
+    "pattern": "N이 / N가 있어요 · 없어요",
+    "meaning_vi": "có N / không có N",
+    "explanation_vi": "있어요 = có, 없어요 = không có. Danh từ có patchim → 이 (우산이 있어요), không có patchim → 가 (시계가 없어요). Hỏi chỉ cần lên giọng: 우산이 있어요?. Trả lời ngắn: 네, 있어요. / 아니요, 없어요. Dạng trang trọng: 있습니다 / 없습니다.",
+    "examples": [
+      { "ko": "우산이 있어요?", "vi": "Bạn có ô không?" },
+      { "ko": "네, 있어요.", "vi": "Vâng, có." },
+      { "ko": "저는 시계가 없어요.", "vi": "Tôi không có đồng hồ." },
+      { "ko": "카메라가 있어요?", "vi": "Bạn có máy ảnh không?" }
+    ],
+    "grade": "beginner"
+  },
+  {
+    "id": "demonstrative-igeo",
+    "pattern": "이거는 / 그거는 / 저거는 N이에요",
+    "meaning_vi": "cái này / cái đó / cái kia là N",
+    "explanation_vi": "이거 = cái này (gần người nói). 그거 = cái đó (gần người nghe). 저거 = cái kia (xa cả hai người). Hỏi tên đồ vật: 이거는 뭐예요? (Cái này là gì?). Trả lời theo vị trí của vật so với mình: người hỏi cầm vật và hỏi 이거는 뭐예요? thì người trả lời nói 그거는 … 이에요/예요. Khi nói nhanh thường rút gọn: 이거는 → 이건, 그거는 → 그건, 저거는 → 저건.",
+    "examples": [
+      { "ko": "이거는 뭐예요?", "vi": "Cái này là gì?" },
+      { "ko": "그거는 사전이에요.", "vi": "Cái đó là từ điển." },
+      { "ko": "저거는 모자예요.", "vi": "Cái kia là cái mũ." }
+    ],
+    "grade": "beginner"
+  },
+  {
+    "id": "request-juseyo",
+    "pattern": "N 주세요",
+    "meaning_vi": "cho tôi N / đưa tôi N",
+    "explanation_vi": "Đặt sau danh từ để xin, mua hoặc nhờ ai đưa vật đó: 볼펜 주세요 = Cho tôi cây bút bi. Rất hay dùng ở cửa hàng, quán ăn. Người đưa đồ thường đáp: 여기 있어요 (Đây ạ / Của bạn đây).",
+    "examples": [
+      { "ko": "신문 주세요.", "vi": "Cho tôi tờ báo." },
+      { "ko": "네, 여기 있어요.", "vi": "Vâng, đây ạ." },
+      { "ko": "공책 주세요.", "vi": "Cho tôi quyển vở." }
+    ],
+    "grade": "beginner"
+  },
+  {
+    "id": "particle-hago-gwa-wa",
+    "pattern": "N하고 N · N과 / N와 N",
+    "meaning_vi": "N và N",
+    "explanation_vi": "Nối hai danh từ. 하고 gắn sau mọi danh từ, hay dùng khi nói (연필하고 지우개). 과/와 hay dùng trong văn viết: danh từ có patchim → 과 (책과 공책), không có patchim → 와 (의자와 책상). Chỉ nối danh từ, không dùng để nối hai câu.",
+    "examples": [
+      { "ko": "연필하고 지우개 주세요.", "vi": "Cho tôi bút chì và cục tẩy." },
+      { "ko": "가방과 모자가 있어요.", "vi": "Có túi xách và mũ." },
+      { "ko": "의자와 책상이 있어요.", "vi": "Có ghế và bàn." }
+    ],
+    "grade": "beginner"
+  }
+]

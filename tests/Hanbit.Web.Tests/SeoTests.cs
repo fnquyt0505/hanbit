@@ -85,7 +85,9 @@ public class SeoTests(WebApplicationFactory<Program> factory)
         locs.ShouldContain("https://hanbit.example/hangul/phu-am-kep");
         locs.ShouldContain("https://hanbit.example/learn/beginner/thu-trong-tuan");
         locs.ShouldContain("https://hanbit.example/nguon-du-lieu");
-        locs.Count.ShouldBe(1 + 1 + 4 + 1 + 5 + 1);
+        locs.ShouldContain("https://hanbit.example/learn");
+        locs.ShouldContain("https://hanbit.example/learn/snu-1a/cai-nay-la-gi");
+        locs.Count.ShouldBe(1 + 1 + 1 + 4 + (1 + 5) + (1 + 2) + 1);
         locs.ShouldAllBe(l => !l.Contains("/dashboard") && !l.Contains("/review") && !l.Contains("/profile"));
     }
 
