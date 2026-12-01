@@ -188,6 +188,13 @@
         </section>
     }
 
+    @* Giao diện sáng/tối *@
+    <section class="mt-8 rounded-2xl border border-border bg-surface p-6" aria-labelledby="theme-title" data-testid="theme-settings">
+        <h2 id="theme-title" class="text-xl font-bold">Giao diện</h2>
+        <p class="mt-1 text-ink-muted">Chọn sáng, tối hoặc theo cài đặt của máy. Lựa chọn được lưu trên trình duyệt này.</p>
+        <div class="mt-4"><partial name="_ThemeSwitcher" model="@("full")" /></div>
+    </section>
+
     @* Sao lưu & khôi phục *@
     <section class="mt-8 rounded-2xl border border-border bg-surface p-6" aria-labelledby="backup-title" x-data="progressBackup" data-testid="backup">
         <h2 id="backup-title" class="text-xl font-bold">Sao lưu &amp; khôi phục</h2>

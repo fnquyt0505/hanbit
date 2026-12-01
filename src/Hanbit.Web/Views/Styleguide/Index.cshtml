@@ -16,21 +16,7 @@
             <p class="text-ink-muted">Design tokens theo <code>docs/DESIGN.md</code>.</p>
         </div>
 
-        <div x-data="themeSwitcher" role="radiogroup" aria-label="Chế độ giao diện"
-             class="inline-flex rounded-full border border-border bg-surface p-1">
-            <button type="button" role="radio" data-testid="theme-system"
-                    x-on:click="select('system')" x-bind:aria-checked="mode === 'system'"
-                    x-bind:class="mode === 'system' ? 'bg-secondary text-bg' : 'text-ink-muted'"
-                    class="rounded-full px-4 py-2 text-sm font-medium">Hệ thống</button>
-            <button type="button" role="radio" data-testid="theme-light"
-                    x-on:click="select('light')" x-bind:aria-checked="mode === 'light'"
-                    x-bind:class="mode === 'light' ? 'bg-secondary text-bg' : 'text-ink-muted'"
-                    class="rounded-full px-4 py-2 text-sm font-medium">Sáng</button>
-            <button type="button" role="radio" data-testid="theme-dark"
-                    x-on:click="select('dark')" x-bind:aria-checked="mode === 'dark'"
-                    x-bind:class="mode === 'dark' ? 'bg-secondary text-bg' : 'text-ink-muted'"
-                    class="rounded-full px-4 py-2 text-sm font-medium">Tối</button>
-        </div>
+        <partial name="_ThemeSwitcher" model="@("full")" />
     </header>
 
     <section aria-labelledby="colors-heading" class="space-y-4">

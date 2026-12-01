@@ -19,13 +19,30 @@ export function applyTheme(mode) {
   window.dispatchEvent(new CustomEvent('theme-changed', { detail: { mode } }));
 }
 
+export const THEME_LABELS = { system: 'Theo hệ thống', light: 'Sáng', dark: 'Tối' };
+
+/** Chế độ kế tiếp khi bấm nút đổi nhanh (header mobile): hệ thống → sáng → tối → hệ thống. */
+export function nextTheme(mode) {
+  return THEME_MODES[(THEME_MODES.indexOf(mode) + 1) % THEME_MODES.length];
+}
+
 document.addEventListener('alpine:init', () => {
   window.Alpine.data('themeSwitcher', () => ({
     mode: currentTheme(),
+    init() {
+      // Nhiều bộ chọn trên cùng trang (sidebar, header, hồ sơ) → đồng bộ khi một cái đổi
+      window.addEventListener('theme-changed', (event) => { this.mode = event.detail.mode; });
+    },
+    get label() {
+      return THEME_LABELS[this.mode];
+    },
     select(mode) {
       this.mode = mode;
       applyTheme(mode);
       saveSettings({ theme: mode });
+    },
+    cycle() {
+      this.select(nextTheme(this.mode));
     },
   }));
 });
