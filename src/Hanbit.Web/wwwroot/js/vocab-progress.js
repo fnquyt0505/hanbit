@@ -47,7 +47,7 @@ export async function submitGameResult(topic, game, run) {
 }
 
 /**
- * Phần dùng chung cho màn "xong lượt" của 4 trò (trộn vào component bằng `...resultState()`): gửi kết quả + sao.
+ * Phần dùng chung cho màn "xong lượt" của các trò (trộn vào component bằng `...resultState()`): gửi kết quả + sao.
  * Chỉ gồm trường + phương thức (spread không giữ getter).
  */
 export function resultState() {

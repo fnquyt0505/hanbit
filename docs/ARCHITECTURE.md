@@ -176,7 +176,7 @@ public sealed record LearnerProgress(int SchemaVersion, DateTimeOffset CreatedAt
     IReadOnlyDictionary<string, ReviewCard> Cards,       // key itemId
     IReadOnlyList<DailyActivity> Activity,               // 365 ngày gần nhất
     int TotalXp,
-    IReadOnlyDictionary<string, GameRecord>? Games = null); // schema 2 — key "{chủ đề}/{trò}" (trò: flashcard/match/build/write)
+    IReadOnlyDictionary<string, GameRecord>? Games = null); // schema 2 — key "{chủ đề}/{trò}" (trò: flashcard/match/build/write/speak)
 public sealed record LessonRecord(LessonStatus Status, int BestScore, DateTimeOffset? CompletedAt);
 public sealed record ReviewCard(string ItemId, ItemType ItemType, double Ease, int IntervalDays,
     int Repetitions, DateTimeOffset DueAt, DateTimeOffset? LastReviewedAt);
@@ -186,8 +186,9 @@ public sealed record GameRecord(int Stars, int? BestTimeMs, int Plays, DateTimeO
 
 - Key localStorage: `hanbit.progress.v1`. File sao lưu `hanbit-backup-YYYYMMDD.json`.
 - Nhập file: gửi `POST /api/progress/validate` → server validate + migrate schema → trả bản sạch → JS ghi.
+- Trò phát âm (T12.6): nhận dạng giọng nói chạy trong trình duyệt (Web Speech API; Chrome/Edge gửi âm thanh tới Google, Safari tới Apple) — server Hanbit chỉ nhận chữ đã nhận dạng (`POST /api/vocab/pronounce`), chấm bằng `SpeakGame` (Levenshtein trên phụ âm đầu/nguyên âm/patchim, bỏ ㅇ câm; chữ số → `KoreanNumbers`). `Permissions-Policy: microphone=(self)`.
 - Lịch sử schema: **1** bản đầu · **2** (T12.5) thêm `games` (thiếu → rỗng). Migrate 1 → 2 ở `ProgressImporter` (file nhập, đồng bộ) và `migrate()` trong `progress-store.js` (dữ liệu sẵn trên máy, ghi lại tại chỗ, không sao lưu/báo lỗi); bản trên tài khoản đọc từ DB coi như schema 2.
-- Thành tích trò chơi: trình duyệt gửi kết quả lượt (`POST /api/vocab/result` kèm thành tích cũ) → Domain `GameScoring` chấm sao (flashcard/xếp chữ/viết: ≥ 90% → 3, ≥ 60% → 2, câu nhờ gợi ý = ½; ghép cặp: 0 lần sai → 3, ≤ 3 → 2) + gộp (sao cao nhất, thời gian ngắn nhất) → JS ghi `games[key]`.
+- Thành tích trò chơi: trình duyệt gửi kết quả lượt (`POST /api/vocab/result` kèm thành tích cũ) → Domain `GameScoring` chấm sao (flashcard/xếp chữ/viết: ≥ 90% → 3, ≥ 60% → 2, câu nhờ gợi ý / từ phát âm đạt sau khi nói lại = ½; ghép cặp: 0 lần sai → 3, ≤ 3 → 2) + gộp (sao cao nhất, thời gian ngắn nhất) → JS ghi `games[key]`.
 - Vì dữ liệu do client gửi lên có thể bị sửa: server **validate giới hạn** (ease 1.3–5, interval ≤ 3650, XP ≥ 0…) nhưng không cần chống gian lận ở MVP (không có bảng xếp hạng).
 
 ## 7. SRS (SM-2 rút gọn)

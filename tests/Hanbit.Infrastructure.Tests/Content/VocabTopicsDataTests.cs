@@ -59,4 +59,16 @@ public sealed class VocabTopicsDataTests : IDisposable
             boards.ShouldAllBe(b => b.Words.Select(w => w.Ko).Distinct().Count() == b.Words.Count);
         }
     }
+
+    /// <summary>T12.6: đọc đúng (máy nghe ra đúng dạng chuẩn) → 100% với mọi từ thật.</summary>
+    [Fact]
+    public async Task EveryWord_SpokenExactly_Scores100()
+    {
+        var topics = await CreateRepository().GetVocabTopicsAsync(CancellationToken.None);
+
+        foreach (var word in topics.SelectMany(t => t.Words))
+        {
+            Hanbit.Domain.Vocab.SpeakGame.Assess(word, [word.Primary]).Percent.ShouldBe(100, word.Id);
+        }
+    }
 }

@@ -1,0 +1,133 @@
+@model Hanbit.Web.Models.Vocab.TopicCardViewModel
+@{
+    var topicHref = $"/tu-vung/{Model.Slug}";
+    ViewData["Title"] = $"Phát âm — {Model.TitleVi}";
+    ViewData["Description"] = $"Luyện phát âm từ vựng tiếng Hàn chủ đề {Model.TitleVi}: đọc to, máy chấm điểm và nhận xét.";
+}
+
+@section Head {
+    <script type="module" src="~/js/vocab-speak.js" asp-append-version="true"></script>
+}
+
+<div class="mx-auto max-w-2xl px-4 py-6 sm:py-10" x-data="vocabSpeak({ topic: '@Model.Slug' })" data-testid="speak-game">
+    <div class="flex items-center gap-3">
+        <a href="@topicHref" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-surface" aria-label="Thoát, về chủ đề" data-testid="game-exit">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </a>
+        <div class="h-3 flex-1 overflow-hidden rounded-full bg-border" role="progressbar" aria-label="Số từ đã xong"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" x-bind:aria-valuenow="percent">
+            <div class="h-full w-0 rounded-full bg-secondary transition-[width] duration-300 ease-out" x-bind:style="`width: ${percent}%`"></div>
+        </div>
+        <span class="shrink-0 text-sm text-ink-muted" data-testid="speak-count"><span x-text="answered">0</span>/<span x-text="total">0</span></span>
+    </div>
+
+    <h1 class="mt-6 text-sm font-semibold text-secondary">Phát âm · @Model.TitleVi</h1>
+    <p class="sr-only" aria-live="polite" x-text="announce"></p>
+
+    <p x-show="phase === 'loading'" class="mt-6 text-ink-muted">Đang tải từ…</p>
+    <div x-show="phase === 'error'" x-cloak class="mt-6" role="alert">
+        <p class="text-danger">Không tải được từ. Kiểm tra kết nối rồi thử lại.</p>
+        <hb-button class="mt-4" x-on:click="load()">Thử lại</hb-button>
+    </div>
+    <div x-show="phase === 'unsupported'" x-cloak class="mt-6 rounded-2xl border border-border bg-surface p-6" role="alert" data-testid="speak-unsupported">
+        <p class="font-semibold">Trình duyệt này chưa hỗ trợ nhận giọng nói.</p>
+        <p class="mt-2 text-ink-muted">Hãy mở trang bằng <strong class="text-ink">Chrome</strong> hoặc <strong class="text-ink">Edge</strong> (máy tính, Android), hoặc <strong class="text-ink">Safari</strong> (iPhone/iPad).</p>
+        <hb-button class="mt-4" variant="outline" href="@topicHref">Về chủ đề</hb-button>
+    </div>
+
+    @* ───────── Từ cần đọc ───────── *@
+    <section x-show="phase === 'playing'" x-cloak class="mt-4" aria-label="Từ cần phát âm">
+        <div class="rounded-2xl border border-border bg-surface p-6 text-center">
+            <p class="text-sm text-ink-muted">Đọc to từ này:</p>
+            <p lang="ko" class="font-ko mt-2 text-5xl font-bold" data-testid="speak-word" x-text="current?.ko"></p>
+            <p class="mt-2 italic text-ink-muted" x-text="current?.romanization"></p>
+            <p class="mt-1" x-text="current?.vi"></p>
+            <hb-button class="mt-4" variant="outline" size="sm" x-on:click="sayModel()" data-testid="speak-model">Nghe mẫu</hb-button>
+        </div>
+
+        <div x-show="!passed" class="mt-6 flex flex-col items-center gap-2">
+            <button type="button" x-on:click="record()" x-bind:disabled="checking" data-testid="speak-record"
+                    x-bind:aria-pressed="listening.toString()"
+                    class="inline-flex size-24 items-center justify-center rounded-full text-bg shadow-lg transition duration-150 ease-out disabled:opacity-60"
+                    x-bind:class="listening ? 'animate-pulse bg-danger' : 'bg-primary hover:opacity-90'">
+                <svg class="size-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                </svg>
+                <span class="sr-only" x-text="listening ? 'Dừng nghe' : 'Bấm để nói'">Bấm để nói</span>
+            </button>
+            <p class="text-sm text-ink-muted" data-testid="speak-status"
+               x-text="listening ? 'Đang nghe… đọc to rồi chờ một chút' : (checking ? 'Đang chấm…' : (attempts ? 'Bấm micro để phát âm lại' : 'Bấm micro rồi đọc to'))"></p>
+            <p x-show="micError" class="text-sm text-danger" role="alert" data-testid="speak-mic-error" x-text="micError"></p>
+        </div>
+
+        @* Kết quả lần thử *@
+        <div x-show="assessment" class="mt-6 rounded-2xl border-2 p-5" data-testid="speak-result"
+             x-bind:class="passed ? 'border-success' : 'border-danger'">
+            <div class="flex items-baseline gap-3">
+                <p class="text-4xl font-bold tabular-nums" x-bind:class="passed ? 'text-success-ink' : 'text-danger'" data-testid="speak-percent"
+                   x-text="`${assessment?.percent ?? 0}%`"></p>
+                <p class="font-semibold" x-bind:class="passed ? 'text-success-ink' : 'text-danger'"
+                   x-text="passed ? 'Đạt' : 'Chưa đạt (cần từ 70%)'"></p>
+            </div>
+            <p class="mt-2" data-testid="speak-verdict" x-text="assessment?.verdict"></p>
+            <p x-show="assessment?.heard" class="mt-2 text-sm text-ink-muted">
+                Máy nghe được: <span lang="ko" class="font-ko text-lg font-semibold text-ink" data-testid="speak-heard" x-text="assessment?.heard"></span>
+            </p>
+            <ul x-show="assessment?.hints?.length" class="mt-2 list-disc space-y-1 pl-5 text-sm" data-testid="speak-diff">
+                <template x-for="line in assessment?.hints ?? []" x-bind:key="line">
+                    <li x-text="line"></li>
+                </template>
+            </ul>
+
+            <div x-show="passed" class="mt-4">
+                <button type="button" x-ref="next" x-on:click="next()" data-testid="speak-next"
+                        class="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary px-6 text-lg font-semibold text-bg hover:opacity-90">
+                    Từ tiếp
+                </button>
+            </div>
+            <div x-show="!passed" class="mt-4 flex flex-wrap items-center gap-3">
+                <p class="text-sm text-ink-muted">Nghe mẫu rồi bấm micro để phát âm lại.</p>
+                <hb-button variant="ghost" class="ml-auto" x-show="canSkip" x-on:click="skip()" data-testid="speak-skip">Bỏ qua từ này</hb-button>
+            </div>
+        </div>
+
+        <details class="mt-6 text-sm text-ink-muted">
+            <summary class="cursor-pointer">Máy chấm thế nào?</summary>
+            <ul class="mt-2 list-disc space-y-1 pl-5">
+                <li>Trình duyệt nhận dạng giọng nói tiếng Hàn rồi Hanbit so chữ máy nghe được với từ đúng theo từng phụ âm, nguyên âm, patchim → ra phần trăm.</li>
+                <li>Điểm cho biết máy nghe ra đúng từ đến đâu — gần với việc người Hàn có hiểu bạn không, chưa phải chấm ngữ điệu.</li>
+                <li>Âm thanh do trình duyệt xử lý (Chrome/Edge gửi tới dịch vụ nhận dạng của Google, Safari của Apple). Hanbit chỉ nhận chữ đã nhận dạng, không nhận và không lưu giọng nói.</li>
+                <li>Nói ở nơi yên tĩnh, rõ từng âm tiết. Từ một âm tiết dễ bị nghe nhầm hơn.</li>
+            </ul>
+        </details>
+    </section>
+
+    @* ───────── Kết thúc ───────── *@
+    <section x-show="phase === 'done'" x-cloak class="mt-6 rounded-2xl border border-border bg-surface p-6 text-center" data-testid="speak-done">
+        <p class="text-2xl font-bold">Xong lượt!</p>
+        <partial name="_GameStars" />
+        <p class="mt-2 text-ink-muted">
+            Đạt ngay: <strong class="text-ink" data-testid="speak-score"><span x-text="count('first')"></span>/<span x-text="total"></span></strong>
+            · Đạt sau khi nói lại: <span x-text="count('retry')"></span>
+            · Bỏ qua: <span x-text="count('skipped')"></span>
+        </p>
+        <template x-if="practice.length > 0">
+            <div class="mt-4 text-left">
+                <p class="text-sm font-semibold">Từ nên luyện thêm:</p>
+                <ul class="mt-2 divide-y divide-border">
+                    <template x-for="item in practice" x-bind:key="item.id">
+                        <li class="flex gap-3 py-2">
+                            <span lang="ko" class="font-ko font-semibold" x-text="item.ko"></span>
+                            <span class="flex-1 text-ink-muted" x-text="item.vi"></span>
+                            <span class="tabular-nums text-ink-muted" x-text="`${item.best}%`"></span>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+        </template>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <hb-button variant="secondary" x-on:click="load()" data-testid="speak-again">Chơi lượt mới</hb-button>
+            <hb-button variant="outline" href="@topicHref">Về chủ đề</hb-button>
+        </div>
+    </section>
+</div>

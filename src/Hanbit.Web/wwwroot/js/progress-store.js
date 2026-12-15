@@ -338,7 +338,7 @@ export function loadLastSummary() {
 // ── Thành tích trò chơi ôn từ (T12.5) — server chấm sao (POST /api/vocab/result), trình duyệt lưu ──
 
 /** Các trò theo thứ tự trên trang chủ đề (key trong games["{chủ đề}/{trò}"]). */
-export const VOCAB_GAMES = Object.freeze(['flashcard', 'match', 'build', 'write']);
+export const VOCAB_GAMES = Object.freeze(['flashcard', 'match', 'build', 'write', 'speak']);
 
 /** Thành tích một trò trong chủ đề: { stars, bestTimeMs, plays, lastPlayedAt } hoặc null. */
 export function gameRecord(topic, game, progress = load()) {

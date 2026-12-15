@@ -41,6 +41,7 @@ public sealed record VocabGame(string Slug, string Key, string Title, string Des
         new("ghep-cap", "match", "Ghép cặp tính giờ", "Ghép từ tiếng Hàn với nghĩa càng nhanh càng tốt.", true),
         new("xep-chu", "build", "Nghe và xếp chữ", "Nghe từ, xếp các khối chữ thành từ đúng.", true),
         new("viet", "write", "Viết tiếng Hàn", "Đọc nghĩa, gõ lại từ bằng chữ Hàn.", true),
+        new("phat-am", "speak", "Phát âm", "Đọc to từ tiếng Hàn, máy chấm điểm phát âm (đạt từ 70%).", true),
     ];
 }
 

@@ -27,7 +27,7 @@ public class VocabPageTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
-    public async Task TopicPage_ShowsWordsWithAudio_AndFourGames()
+    public async Task TopicPage_ShowsWordsWithAudio_AndFiveGames()
     {
         using var client = factory.CreateClient();
 
@@ -36,7 +36,7 @@ public class VocabPageTests(WebApplicationFactory<Program> factory)
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         var html = await response.Content.ReadAsStringAsync();
         html.Split("data-word=").Length.ShouldBe(16);
-        html.Split("data-game=").Length.ShouldBe(5);
+        html.Split("data-game=").Length.ShouldBe(6);
         html.ShouldContain("밑 / 아래");
         html.ShouldContain("Đứng trước danh từ.");
         html.ShouldContain("href=\"/tu-vung/vi-tri-chi-dinh/flashcard\"");
@@ -74,6 +74,7 @@ public class VocabPageTests(WebApplicationFactory<Program> factory)
     [InlineData("ghep-cap")]
     [InlineData("xep-chu")]
     [InlineData("viet")]
+    [InlineData("phat-am")]
     public async Task GamePages_Render_AndTopicLinksToEach(string game)
     {
         using var client = factory.CreateClient();
@@ -90,6 +91,7 @@ public class VocabPageTests(WebApplicationFactory<Program> factory)
     [InlineData("/tu-vung/khong-co/ghep-cap")]
     [InlineData("/tu-vung/khong-co/xep-chu")]
     [InlineData("/tu-vung/khong-co/viet")]
+    [InlineData("/tu-vung/khong-co/phat-am")]
     public async Task GamePages_UnknownTopic_Return404(string path)
     {
         using var client = factory.CreateClient();
