@@ -112,4 +112,57 @@ public class ProgressSanitizerTests
         ProgressSanitizer.Sanitize(Progress(createdAt: Now.AddYears(1)), Now, Today).Progress.CreatedAt.ShouldBe(Now);
         ProgressSanitizer.Sanitize(Progress(createdAt: default(DateTimeOffset)), Now, Today).Progress.CreatedAt.ShouldBe(Now);
     }
+
+    // ── Thành tích trò chơi (schema 2, T12.5) ──
+
+    private static LearnerProgress WithGames(Dictionary<string, GameRecord> games) => Progress() with { Games = games };
+
+    [Fact]
+    public void Sanitize_ValidGames_KeptWithoutWarnings()
+    {
+        var games = new Dictionary<string, GameRecord>
+        {
+            ["mon-an/match"] = new(3, 25_000, 2, Now.AddDays(-1)),
+            ["do-uong/write"] = new(2, null, 1, Now.AddHours(-1)),
+        };
+
+        var result = ProgressSanitizer.Sanitize(WithGames(games), Now, Today);
+
+        result.Warnings.ShouldBeEmpty();
+        result.Progress.SchemaVersion.ShouldBe(LearnerProgress.CurrentSchemaVersion);
+        result.Progress.Games.ShouldBe(games, ignoreOrder: true);
+    }
+
+    [Theory]
+    [InlineData("mon-an")]
+    [InlineData("mon-an/ghep-cap")]
+    [InlineData("Mon-An/match")]
+    [InlineData("mon-an/match/x")]
+    public void Sanitize_BadGameKey_Dropped(string key)
+    {
+        var result = ProgressSanitizer.Sanitize(WithGames(new() { [key] = new(3, null, 1, Now) }), Now, Today);
+
+        result.Progress.Games.ShouldBeEmpty();
+        result.Warnings.ShouldContain("Bỏ qua thành tích trò chơi không hợp lệ.");
+    }
+
+    [Fact]
+    public void Sanitize_GameValuesOutOfRange_Clamped()
+    {
+        var games = new Dictionary<string, GameRecord> { ["mon-an/match"] = new(9, 0, -2, Now.AddDays(3)) };
+
+        var result = ProgressSanitizer.Sanitize(WithGames(games), Now, Today);
+
+        result.Progress.Games["mon-an/match"].ShouldBe(new GameRecord(3, null, 1, Now));
+        result.Warnings.ShouldContain(w => w.StartsWith("Thành tích trò chơi vượt giới hạn"));
+    }
+
+    [Fact]
+    public void Sanitize_SchemaOneProgress_GetsEmptyGamesAndCurrentVersion()
+    {
+        var result = ProgressSanitizer.Sanitize(Progress(), Now, Today);
+
+        result.Progress.Games.ShouldBeEmpty();
+        result.Progress.SchemaVersion.ShouldBe(2);
+    }
 }

@@ -45,6 +45,7 @@ public class VocabFlashcardTests(WebServerFixture server)
         var done = page.GetByTestId("flashcard-done");
         await Assertions.Expect(done).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByTestId("flashcard-first-try")).ToHaveTextAsync("3/4");
+        await Assertions.Expect(page.GetByTestId("game-stars-value")).ToHaveTextAsync("★★☆"); // lượt đủ 4 thẻ, 3/4 → 2 sao (T12.5)
         await Assertions.Expect(done).ToContainTextAsync("물");
 
         // Ôn lại thẻ chưa nhớ → lượt chỉ 1 thẻ

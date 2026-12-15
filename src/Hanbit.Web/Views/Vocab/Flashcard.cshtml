@@ -12,7 +12,7 @@
 
 <script type="application/json" id="flashcard-data">@Html.Raw(Model.CardsJson)</script>
 
-<div class="mx-auto max-w-2xl px-4 py-6 sm:py-10" x-data="vocabFlashcard" x-on:keydown.window="onKey($event)" data-testid="flashcard">
+<div class="mx-auto max-w-2xl px-4 py-6 sm:py-10" x-data="vocabFlashcard({ topic: '@Model.Topic.Slug' })" x-on:keydown.window="onKey($event)" data-testid="flashcard">
     <div class="flex items-center gap-3">
         <a href="@topicHref" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-surface" aria-label="Thoát, về chủ đề" data-testid="game-exit">
             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -86,6 +86,7 @@
     @* ───────── Kết thúc lượt ───────── *@
     <section x-show="done" x-cloak class="mt-6 rounded-2xl border border-border bg-surface p-6 text-center" data-testid="flashcard-done" aria-live="polite">
         <p class="text-2xl font-bold">Xong lượt ôn!</p>
+        <partial name="_GameStars" />
         <p class="mt-2 text-ink-muted">
             Nhớ ngay lần đầu: <strong class="text-ink" data-testid="flashcard-first-try"><span x-text="firstTryCount"></span>/<span x-text="sessionSize"></span></strong> thẻ
         </p>

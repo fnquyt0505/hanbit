@@ -4,7 +4,7 @@
 export const STORAGE_KEY = 'hanbit.progress.v1';
 export const SETTINGS_KEY = 'hanbit.settings.v1';
 export const BACKUP_PREFIX = 'hanbit.progress.backup.';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2; // 2 (T12.5): thêm games — thành tích trò chơi ôn từ
 export const CHANGED_EVENT = 'hanbit:progress-changed';
 
 let memoryFallback = null; // localStorage bị chặn/đầy → giữ trong bộ nhớ trang
@@ -13,7 +13,7 @@ let lastIssue = null; // 'corrupt' | 'version' | 'unavailable' | null
 
 /** Tiến độ trống (giống LearnerProgress.Empty ở C#). */
 export function emptyProgress(now = new Date()) {
-  return { schemaVersion: SCHEMA_VERSION, createdAt: now.toISOString(), lessons: {}, cards: {}, activity: [], totalXp: 0 };
+  return { schemaVersion: SCHEMA_VERSION, createdAt: now.toISOString(), lessons: {}, cards: {}, activity: [], totalXp: 0, games: {} };
 }
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -26,7 +26,19 @@ export function isValidProgress(value) {
     && isObject(value.lessons)
     && isObject(value.cards)
     && Array.isArray(value.activity)
-    && Number.isFinite(value.totalXp);
+    && Number.isFinite(value.totalXp)
+    && isObject(value.games);
+}
+
+/**
+ * Đưa dữ liệu schema cũ lên bản hiện tại (giống ProgressImporter.Migrations ở C#). Không đổi → trả lại chính đối tượng đó.
+ * 1 → 2: thêm games rỗng.
+ */
+export function migrate(value) {
+  if (isObject(value) && value.schemaVersion === 1) {
+    return { ...value, schemaVersion: 2, games: isObject(value.games) ? value.games : {} };
+  }
+  return value;
 }
 
 function storage() {
@@ -72,9 +84,17 @@ export function load() {
   }
 
   try {
-    const parsed = JSON.parse(raw);
+    const original = JSON.parse(raw);
+    const parsed = migrate(original);
     if (isValidProgress(parsed)) {
       cached = parsed;
+      if (parsed !== original) {
+        try {
+          s.setItem(STORAGE_KEY, JSON.stringify(parsed)); // lưu bản đã migrate (không phát sự kiện khi đang đọc)
+        } catch {
+          // không ghi được → lần sau migrate lại
+        }
+      }
       return cached;
     }
     lastIssue = isObject(parsed) && parsed.schemaVersion !== SCHEMA_VERSION ? 'version' : 'corrupt';
@@ -313,4 +333,31 @@ export function loadLastSummary() {
   } catch {
     return null;
   }
+}
+
+// ── Thành tích trò chơi ôn từ (T12.5) — server chấm sao (POST /api/vocab/result), trình duyệt lưu ──
+
+/** Các trò theo thứ tự trên trang chủ đề (key trong games["{chủ đề}/{trò}"]). */
+export const VOCAB_GAMES = Object.freeze(['flashcard', 'match', 'build', 'write']);
+
+/** Thành tích một trò trong chủ đề: { stars, bestTimeMs, plays, lastPlayedAt } hoặc null. */
+export function gameRecord(topic, game, progress = load()) {
+  return progress.games?.[`${topic}/${game}`] ?? null;
+}
+
+/** Tổng sao của chủ đề (tối đa 3 × số trò). */
+export function topicStars(topic, progress = load()) {
+  return VOCAB_GAMES.reduce((sum, game) => sum + (gameRecord(topic, game, progress)?.stars ?? 0), 0);
+}
+
+/** Gộp kết quả POST /api/vocab/result ({ key, record }): ghi đè thành tích. Hàm thuần. */
+export function mergeGameResult(progress, result) {
+  return { ...progress, games: { ...(progress.games ?? {}), [result.key]: result.record } };
+}
+
+/** Gộp + lưu kết quả một lượt chơi. */
+export function applyGameResult(result) {
+  const next = mergeGameResult(load(), result);
+  save(next);
+  return next;
 }

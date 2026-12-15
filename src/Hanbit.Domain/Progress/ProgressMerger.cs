@@ -7,6 +7,7 @@ namespace Hanbit.Domain.Progress;
 /// <item>Bài học: bản "tốt hơn" — đã hoàn thành &gt; đang học; điểm cao nhất; ngày hoàn thành sớm nhất.</item>
 /// <item>Thẻ ôn: bản ôn gần nhất (<see cref="ReviewCard.LastReviewedAt"/>); bằng nhau → nhiều lần lặp hơn, rồi hạn ôn muộn hơn.</item>
 /// <item>Hoạt động: theo ngày, lấy max XP và max lượt ôn (không cộng — tránh đếm hai lần khi gửi lại); giữ 365 ngày gần nhất.</item>
+/// <item>Trò chơi (schema 2): sao cao nhất, thời gian ngắn nhất, số lượt lớn nhất.</item>
 /// <item>XP: bản server + phần XP thiết bị kiếm thêm từ lần đồng bộ trước (<c>local − baseXp</c>, không âm).</item>
 /// </list>
 /// </summary>
@@ -44,6 +45,12 @@ public static class ProgressMerger
             .TakeLast(LearnerProgress.ActivityHistoryDays)
             .ToList();
 
+        var games = new Dictionary<string, GameRecord>(server.Games, StringComparer.Ordinal);
+        foreach (var (key, record) in local.Games)
+        {
+            games[key] = games.TryGetValue(key, out var existing) ? BestGame(existing, record) : record;
+        }
+
         var earned = Math.Max(0, local.TotalXp - Math.Max(0, baseXp));
         var totalXp = (int)Math.Min(int.MaxValue, (long)server.TotalXp + earned);
 
@@ -53,7 +60,23 @@ public static class ProgressMerger
             lessons,
             cards,
             activity,
-            totalXp);
+            totalXp,
+            games);
+    }
+
+    /// <summary>Thành tích trò chơi: sao cao nhất, thời gian ngắn nhất, số lượt lớn nhất (không cộng — gửi lại không đếm hai lần), lần chơi gần nhất.</summary>
+    private static GameRecord BestGame(GameRecord a, GameRecord b)
+    {
+        int? bestTime = (a.BestTimeMs, b.BestTimeMs) switch
+        {
+            (int x, int y) => Math.Min(x, y),
+            (var x, var y) => x ?? y,
+        };
+        return new GameRecord(
+            Math.Max(a.Stars, b.Stars),
+            bestTime,
+            Math.Max(a.Plays, b.Plays),
+            a.LastPlayedAt >= b.LastPlayedAt ? a.LastPlayedAt : b.LastPlayedAt);
     }
 
     private static LessonRecord Better(LessonRecord a, LessonRecord b)

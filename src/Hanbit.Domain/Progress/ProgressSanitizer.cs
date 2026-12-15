@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 
+using Hanbit.Domain.Vocab;
+
 namespace Hanbit.Domain.Progress;
 
 /// <summary>Kết quả làm sạch tiến độ nhập từ file.</summary>
@@ -15,6 +17,7 @@ public static partial class ProgressSanitizer
     public const int MaxCards = 20_000;
     public const int MaxLessons = 2_000;
     public const int MaxRepetitions = 1_000;
+    public const int MaxGames = 2_000;
 
     [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$")]
     private static partial Regex LessonKeyRegex();
@@ -99,8 +102,44 @@ public static partial class ProgressSanitizer
             Warn("Tổng XP âm → đặt về 0.");
         }
 
+        // Thành tích trò chơi (schema 2): key "{chủ đề}/{trò}", sao 1–3, thời gian 1 ms–60 phút
+        var games = new Dictionary<string, GameRecord>(StringComparer.Ordinal);
+        foreach (var (key, record) in input.Games ?? new Dictionary<string, GameRecord>())
+        {
+            if (record is null || !IsGameKey(key) || games.Count >= MaxGames)
+            {
+                Warn("Bỏ qua thành tích trò chơi không hợp lệ.");
+                continue;
+            }
+
+            int? bestTime = record.BestTimeMs is int ms && ms > 0 ? Math.Min(ms, GameScoring.MaxTimeMs) : null;
+            var fixedRecord = record with
+            {
+                Stars = Math.Clamp(record.Stars, 1, GameScoring.MaxStars),
+                BestTimeMs = bestTime,
+                Plays = Math.Clamp(record.Plays, 1, GameScoring.MaxPlays),
+                LastPlayedAt = record.LastPlayedAt > now || record.LastPlayedAt == default ? now : record.LastPlayedAt,
+            };
+            if (fixedRecord != record)
+            {
+                Warn("Thành tích trò chơi vượt giới hạn (sao 1–3, thời gian ≤ 60 phút) → đã điều chỉnh.");
+            }
+
+            games[key] = fixedRecord;
+        }
+
         return new SanitizedProgress(
-            new LearnerProgress(LearnerProgress.CurrentSchemaVersion, createdAt, lessons, cards, activity, totalXp),
+            new LearnerProgress(LearnerProgress.CurrentSchemaVersion, createdAt, lessons, cards, activity, totalXp, games),
             warnings);
+    }
+
+    private static bool IsGameKey(string? key)
+    {
+        if (key is null || key.Length > 128 || !LessonKeyRegex().IsMatch(key))
+        {
+            return false;
+        }
+
+        return GameScoring.TryParse(key[(key.IndexOf('/', StringComparison.Ordinal) + 1)..], out _);
     }
 }

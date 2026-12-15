@@ -4,6 +4,10 @@
     ViewData["Description"] = "Ôn từ vựng tiếng Hàn theo chủ đề bằng trò chơi: flashcard, ghép cặp, nghe và xếp chữ, viết tiếng Hàn.";
 }
 
+@section Head {
+    <script type="module" src="~/js/vocab-progress.js" asp-append-version="true"></script>
+}
+
 <div class="mx-auto max-w-4xl px-4 py-8 sm:py-12">
     <h1 class="text-3xl font-bold">Từ vựng theo chủ đề</h1>
     <p class="mt-2 max-w-prose text-ink-muted">
@@ -26,7 +30,12 @@
                         <span class="min-w-0">
                             <span class="block text-lg font-semibold">@topic.TitleVi</span>
                             <span lang="ko" class="font-ko block text-ink-muted">@topic.TitleKo</span>
-                            <span class="mt-1 block text-sm text-ink-muted">@topic.WordCount từ</span>
+                            <span class="mt-1 block text-sm text-ink-muted">
+                                @topic.WordCount từ
+                                <span x-data="topicStarsBadge({ topic: '@topic.Slug' })" x-show="stars > 0" x-cloak data-testid="topic-stars">
+                                    · <span class="text-xp-ink" aria-hidden="true">★</span> <span x-text="`${stars}/${max}`"></span><span class="sr-only"> sao</span>
+                                </span>
+                            </span>
                         </span>
                     </a>
                 </li>

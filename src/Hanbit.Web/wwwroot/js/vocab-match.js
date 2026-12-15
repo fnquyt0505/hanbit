@@ -2,25 +2,18 @@
 // mỗi cặp chấm qua POST /api/vocab/check (kind = meaning). Sai → cộng giây phạt.
 import { apiFetch } from './api.js';
 import { speak } from './speech.js';
+import { formatDuration, resultState } from './vocab-progress.js';
 
 /** Tổng thời gian (ms) = thời gian chơi + giây phạt × số lần sai. */
 export function totalMs(elapsedMs, mistakes, penaltySeconds) {
   return Math.max(0, Math.round(elapsedMs)) + mistakes * penaltySeconds * 1000;
 }
 
-/** 12345 → "12,3 giây"; 75400 → "1 phút 15,4 giây". */
-export function formatDuration(ms) {
-  const tenths = Math.floor(ms / 100);
-  const minutes = Math.floor(tenths / 600);
-  const seconds = (tenths % 600) / 10;
-  const secondsText = `${seconds.toFixed(1).replace('.', ',')} giây`;
-  return minutes > 0 ? `${minutes} phút ${secondsText}` : secondsText;
-}
-
 const WRONG_FLASH_MS = 600;
 
 document.addEventListener('alpine:init', () => {
   window.Alpine.data('vocabMatch', ({ topic }) => ({
+    ...resultState(),
     phase: 'ready', // ready | loading | playing | done | error
     boards: [],
     boardIndex: 0,
@@ -59,6 +52,8 @@ document.addEventListener('alpine:init', () => {
     },
 
     async start() {
+      this.outcome = null;
+      this.saveFailed = false;
       this.phase = 'loading';
       try {
         const response = await apiFetch(`/api/vocab/${encodeURIComponent(topic)}/match`);
@@ -160,6 +155,12 @@ document.addEventListener('alpine:init', () => {
         this.elapsed = performance.now() - this.startedAt;
         this.phase = 'done';
         this.announce = `Hoàn thành trong ${this.totalText}.`;
+        this.saveResult(topic, 'match', {
+          correct: this.totalPairs,
+          total: this.totalPairs,
+          mistakes: this.mistakes,
+          timeMs: this.total,
+        });
       }
     },
 

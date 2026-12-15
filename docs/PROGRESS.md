@@ -6,8 +6,8 @@
 
 |                                 |                                                                                                                                                           |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Giai đoạn                     | 12 — Ôn từ vựng theo chủ đề bằng trò chơi (song song: 11 — khóa SNU 1A) |
-| Task đang làm                 | T12.5 Sao & tiến độ trò chơi |
+| Giai đoạn                     | 12 ✅ xong (Ôn từ vựng theo chủ đề) · 11 — khóa SNU 1A đang chờ người dùng học thử |
+| Task đang làm                 | — (chờ người dùng) |
 | Production                      | https://hanbit.onrender.com (Render free, Singapore — ngủ khi không có truy cập, request đầu chậm)                                                |
 | Task tiếp theo                 | **T11.1** người dùng học thử 2 bài SNU 1A → soạn tiếp bài 3–8 · T10.1 chờ thử trên điện thoại |
 | Việc song song (người dùng) | Tạo monitor UptimeRobot cho `/health` (câu hỏi 14) · (tùy chọn) thêm `docker` làm required check trong ruleset `main-protection` |
@@ -24,6 +24,12 @@
 | Quy ước | Repo, tool, file tạm lớn → đặt trên ổ **D**                                                                                       |
 
 ## ✅ Đã hoàn thành
+
+### 2026-12-15 — T12.5 Sao & kỷ lục trò chơi (đóng giai đoạn 12)
+- Đã làm: `LearnerProgress` **schema 2** thêm `games` (key `"{chủ đề}/{trò}"` → `GameRecord`: sao tốt nhất 1–3, thời gian ghép cặp tốt nhất, số lượt, lần chơi gần nhất). Migrate 1 → 2: `ProgressImporter` (file nhập + đồng bộ), `migrate()` trong `progress-store.js` (dữ liệu sẵn trên máy ghi lại tại chỗ, không mất tiến độ), bản trên tài khoản đọc từ DB coi như schema 2; `ProgressSanitizer` kẹp sao/thời gian/key, `ProgressMerger` gộp (sao cao nhất, thời gian ngắn nhất, số lượt lớn nhất). Domain `Vocab/GameScoring`: flashcard/xếp chữ/viết theo tỉ lệ đúng ngay (≥ 90% → 3 sao, ≥ 60% → 2, câu đúng nhờ gợi ý tính ½), ghép cặp theo số lần sai (0 → 3, ≤ 3 → 2); hoàn thành lượt luôn ≥ 1 sao. API `POST /api/vocab/result` (server chấm + gộp với thành tích cũ, không lưu gì; flashcard chỉ tính lượt đủ mọi thẻ). Màn "xong lượt" của 4 trò hiện sao + "Thành tích sao mới!" / "Kỷ lục thời gian mới!"; trang chủ đề hiện sao, số lượt, kỷ lục ghép cặp từng trò; trang `/tu-vung` hiện tổng sao mỗi chủ đề (★ x/12).
+- Kiểm tra: build ✅ 0 warning · format ✅ · test ✅ (Domain +39: ngưỡng sao, gợi ý, kỷ lục, kẹp giá trị, làm sạch/gộp `games`; Infrastructure +1 đọc bản schema 1 từ DB (chạy ở CI); Web +14: API kết quả + 10 trường hợp 400, migrate file sao lưu schema 1; E2E +1 migrate localStorage + sao ở 4 trò, trang chủ đề, trang danh sách).
+- Chưa làm (có thể thêm sau nếu muốn): trò chơi chưa cộng XP/streak — chỉ lưu sao & kỷ lục.
+- Tiếp theo: chờ người dùng học thử SNU 1A (T11.2) · T10.1 thử trên điện thoại
 
 ### 2026-12-15 — T12.4 Trò 4: Viết tiếng Hàn
 - Đã làm: Domain `Vocab/WriteGame` — chấm sau khi gọn câu trả lời (NFC, chỉ giữ chữ + số, chữ thường → bỏ dấu cách, dấu câu, hoa/thường), chấp nhận mọi đáp án trong `answers` (`밑`/`아래`, `하나`/`한`…). Sai → so với đáp án gần nhất: khác số âm tiết thì báo số âm tiết; cùng độ dài thì chỉ tối đa 3 âm tiết sai theo phụ âm đầu / nguyên âm / patchim (VD "Âm tiết 2: 선 → 산 (nguyên âm ㅓ → ㅏ)", "thiếu patchim ㄱ"); gõ chữ Latin → nhắc bật bàn phím tiếng Hàn. Gợi ý = âm tiết đầu + số âm tiết. API `GET /api/vocab/{topic}/write` (chỉ id + nghĩa), `GET /api/vocab/{topic}/hint/{id}`, `kind = write` ở `/api/vocab/check` (đáp án, phiên âm, ghi chú, chỗ sai; câu trả lời rỗng = "Không biết"). Trang `/tu-vung/{slug}/viet`: ô gõ tự focus, Enter để kiểm tra/sang câu, Gợi ý, Không biết, đọc đáp án sau khi chấm, câu sai hỏi lại cuối lượt; tổng kết đúng ngay / đúng nhờ gợi ý / sai; hướng dẫn cài bàn phím tiếng Hàn. Cả 4 trò đã mở trên trang chủ đề.

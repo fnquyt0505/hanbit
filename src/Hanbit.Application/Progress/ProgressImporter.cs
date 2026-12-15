@@ -21,7 +21,21 @@ public sealed class ProgressImporter(IClock clock)
 {
     /// <summary>Bước migrate: key = phiên bản nguồn, trả về JSON của phiên bản kế tiếp. Schema 1 là bản đầu tiên.</summary>
     private static readonly IReadOnlyDictionary<int, Func<JsonObject, JsonObject>> Migrations =
-        new Dictionary<int, Func<JsonObject, JsonObject>>();
+        new Dictionary<int, Func<JsonObject, JsonObject>>
+        {
+            [1] = MigrateV1ToV2,
+        };
+
+    /// <summary>1 → 2 (T12.5): thêm <c>games</c> (thành tích trò chơi ôn từ) rỗng. Giống <c>migrate()</c> trong progress-store.js.</summary>
+    internal static JsonObject MigrateV1ToV2(JsonObject node)
+    {
+        if (node["games"] is not JsonObject)
+        {
+            node["games"] = new JsonObject();
+        }
+
+        return node;
+    }
 
     public ProgressImportResult Import(JsonElement root, JsonSerializerOptions jsonOptions)
     {
