@@ -1,6 +1,7 @@
 // Trò 1 — Flashcard (T12.1): lật thẻ tiếng Hàn ↔ nghĩa, "Đã nhớ" bỏ thẻ khỏi lượt, "Chưa nhớ" đưa thẻ về cuối.
 // Không chấm điểm (chỉ tự đánh giá) → logic hàng đợi ở trình duyệt. Dữ liệu: <script type="application/json" id="flashcard-data">.
 import { speak } from './speech.js';
+import { playSound } from './sound-effects.js';
 import { resultState } from './vocab-progress.js';
 
 /** Trộn Fisher–Yates (trả mảng mới). */
@@ -96,6 +97,9 @@ document.addEventListener('alpine:init', () => {
       answer(remembered) {
         if (!this.flipped || this.done) {
           return;
+        }
+        if (remembered) {
+          playSound('correct');
         }
         const result = answerCard(this.queue, this.missed, remembered);
         this.queue = result.queue;

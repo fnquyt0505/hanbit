@@ -25,6 +25,10 @@
 
 ## ✅ Đã hoàn thành
 
+### 2026-12-15 — T12.8 Âm thanh trò chơi ôn từ
+- Đã làm: theo yêu cầu người dùng ("đúng thì có tiếng ting"). `sound-effects.js` tổng hợp âm bằng **Web Audio** (không file âm thanh, không bản quyền, không tải thêm): `correct` = "ting" 2 nốt E6→B6, `wrong` = âm trầm ngắn, `complete` = hợp âm rải C–E–G–C khi xong lượt (phát sau tiếng ting của câu cuối). Gắn vào 5 trò: flashcard (bấm "Đã nhớ"; "Chưa nhớ" im lặng), ghép cặp (đúng/sai từng cặp), xếp chữ và viết (sau khi chấm), phát âm (đạt ≥ 70% / chưa đạt). Nút loa ở đầu mỗi trò (store Alpine `sound`), lựa chọn lưu `hanbit.settings.v1` → `sound` qua `progress-store.js`, mặc định bật, bật lại thì nghe thử một tiếng. Mỗi âm phát sự kiện `hanbit:sfx` (dùng cho test).
+- Kiểm tra: build ✅ 0 warning · format ✅ · test ✅ (E2E +2: thứ tự âm sai → đúng ×4 → xong lượt, tắt loa nhớ sau khi tải lại và không phát âm, bật lại nghe thử; flashcard chỉ "ting" khi nhớ; axe sạch với nút loa).
+
 ### 2026-12-15 — T12.7 Tạm ẩn "Bài học" và "Ôn tập" (Sắp ra mắt)
 - Người dùng đã thử trò Phát âm (T12.6) trên thiết bị thật: OK.
 - Đã làm: theo yêu cầu người dùng — người học chưa được vào Bài học và Ôn tập. Cờ `Features:Lessons` / `Features:Review` (production tắt, Development/test bật). Tắt → `/learn/**` và `/review` hiện trang "Sắp ra mắt" (noindex, gợi ý Ôn từ vựng / Học Hangul), `/api/lessons/**`, `/api/exercises/check`, `/api/reviews/**` trả 404; menu (sidebar + thanh dưới) hiện "Sắp ra mắt", không bấm được, ẩn huy hiệu thẻ cần ôn; trang chủ "Xem lộ trình" → "Ôn từ vựng", lợi ích "Ôn đúng lúc sắp quên" → "Ôn từ vựng bằng trò chơi"; tổng quan: thẻ "Tiếp tục" dẫn tới từ vựng, thẻ Ôn tập + Khóa học ghi "sắp ra mắt"; hồ sơ bỏ liên kết "học bài đầu tiên"; sitemap bỏ `/learn`. Mở lại: đặt `Features__Lessons=true` / `Features__Review=true` trên Render.

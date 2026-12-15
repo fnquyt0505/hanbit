@@ -1,6 +1,7 @@
 // Trò 4 — Viết tiếng Hàn (T12.4): câu hỏi (chỉ nghĩa) lấy từ GET /api/vocab/{topic}/write, chấm qua POST /api/vocab/check
 // (kind = write → đúng/sai + đáp án + chỗ sai), gợi ý qua GET /api/vocab/{topic}/hint/{id}. Câu sai hỏi lại 1 lần ở cuối.
 import { apiFetch } from './api.js';
+import { playSound } from './sound-effects.js';
 import { speak } from './speech.js';
 import { resultState } from './vocab-progress.js';
 
@@ -139,6 +140,7 @@ document.addEventListener('alpine:init', () => {
           this.missed.push({ vi: question.vi, expected: this.result.expected });
         }
       }
+      playSound(this.result.correct ? 'correct' : 'wrong');
       this.announce = this.result.correct ? 'Đúng!' : `Chưa đúng. Đáp án: ${this.result.expected}`;
       speak(this.result.expected).catch(() => {});
       this.$nextTick(() => this.$refs.next?.focus());

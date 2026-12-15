@@ -1,6 +1,7 @@
 // Sao & kỷ lục trò chơi ôn từ (T12.5): gửi kết quả lượt chơi cho server chấm (POST /api/vocab/result),
 // lưu thành tích qua progress-store.js, hiện sao trên trang danh sách chủ đề + trang chủ đề.
 import { apiFetch } from './api.js';
+import { playSound } from './sound-effects.js';
 import { applyGameResult, CHANGED_EVENT, gameRecord, load, topicStars, VOCAB_GAMES } from './progress-store.js';
 
 export const MAX_STARS = 3;
@@ -57,6 +58,7 @@ export function resultState() {
     saveFailed: false,
 
     async saveResult(topic, game, run) {
+      setTimeout(() => playSound('complete'), 350); // sau tiếng "ting" của câu cuối
       this.outcome = null;
       this.saveFailed = false;
       this.saving = true;
