@@ -141,4 +141,86 @@ public class VocabApiTests(WebApplicationFactory<Program> factory)
         var body = await response.Content.ReadFromJsonAsync<VocabCheckResponse>(TestJson.Options);
         body.ShouldBe(new VocabCheckResponse(correct, expected, romanization, note));
     }
+
+    [Fact]
+    public async Task Write_ReturnsQuestionsWithIdAndMeaningOnly()
+    {
+        using var client = factory.CreateClient();
+
+        var json = await client.GetStringAsync("/api/vocab/tinh-tu/write?seed=3");
+
+        using var document = JsonDocument.Parse(json);
+        var questions = document.RootElement.GetProperty("questions");
+        questions.GetArrayLength().ShouldBe(10);
+        foreach (var question in questions.EnumerateArray())
+        {
+            question.EnumerateObject().Select(p => p.Name).ShouldBe(["id", "vi"]);
+        }
+    }
+
+    [Fact]
+    public async Task Hint_ReturnsFirstSyllableAndCount()
+    {
+        using var client = factory.CreateClient();
+
+        var hint = await client.GetFromJsonAsync<Hanbit.Domain.Vocab.WriteHint>("/api/vocab/do-dung-hoc-tap/hint/t01-22", TestJson.Options);
+
+        hint.ShouldBe(new Hanbit.Domain.Vocab.WriteHint("우", 2));
+    }
+
+    [Theory]
+    [InlineData("/api/vocab/khong-co/write")]
+    [InlineData("/api/vocab/khong-co/hint/t01-22")]
+    [InlineData("/api/vocab/do-dung-hoc-tap/hint/t02-01")]
+    public async Task Write_UnknownTopicOrWord_Returns404(string path)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync(path);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Check_WriteWrong_ReturnsExpectedAndDifferences()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync("/api/vocab/check", new VocabCheckRequest("do-dung-hoc-tap", "t01-22", "write", "우선"));
+
+        var body = await response.Content.ReadFromJsonAsync<VocabCheckResponse>(TestJson.Options);
+        body.ShouldNotBeNull();
+        body.Correct.ShouldBeFalse();
+        body.Expected.ShouldBe("우산");
+        body.Hints.ShouldBe(["Âm tiết 2: 선 → 산 (nguyên âm ㅓ → ㅏ)"]);
+    }
+
+    [Theory]
+    [InlineData("vi-tri-chi-dinh", "t08-04", "아래")]
+    [InlineData("mau-cau-thuong-gap", "t20-12", "얼마 예요")]
+    public async Task Check_WriteCorrect_HasNoDifferences(string topic, string wordId, string answer)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync("/api/vocab/check", new VocabCheckRequest(topic, wordId, "write", answer));
+
+        var json = await response.Content.ReadAsStringAsync();
+        json.ShouldStartWith("{\"correct\":true");
+        json.ShouldNotContain("hints");
+    }
+
+    [Fact]
+    public async Task Check_WriteEmptyAnswer_IsWrongNotBadRequest()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync("/api/vocab/check", new VocabCheckRequest("do-uong", "t06-01", "write", ""));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<VocabCheckResponse>(TestJson.Options);
+        body.ShouldNotBeNull();
+        body.Correct.ShouldBeFalse();
+        body.Expected.ShouldBe("물");
+        body.Hints.ShouldBe([]);
+    }
 }

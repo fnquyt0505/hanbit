@@ -23,6 +23,9 @@ public sealed class VocabApiController(IContentRepository contentRepository) : C
     /// <summary>Kiểu câu trả lời: các khối xếp liền nhau (xếp chữ).</summary>
     public const string BuildKind = "build";
 
+    /// <summary>Kiểu câu trả lời: gõ từ bằng chữ Hàn (viết).</summary>
+    public const string WriteKind = "write";
+
     /// <summary>
     /// Ghép cặp: <c>GET /api/vocab/{topic}/match?seed=</c> → các màn (cột từ + cột nghĩa trộn riêng). Chủ đề không có → 404.
     /// </summary>
@@ -105,11 +108,45 @@ public sealed class VocabApiController(IContentRepository contentRepository) : C
             return Reveal(BuildGame.IsCorrect(word, request.Answer), word);
         }
 
+        if (request.Kind == WriteKind)
+        {
+            var correct = WriteGame.IsCorrect(word, request.Answer);
+            return Reveal(correct, word) with { Hints = correct ? null : WriteGame.Explain(word, request.Answer) };
+        }
+
         ModelState.AddModelError(nameof(request.Kind), $"Kiểu câu trả lời '{request.Kind}' không hợp lệ.");
         return ValidationProblem(ModelState);
     }
 
-    /// <summary>Kết quả kèm đáp án chuẩn (trò xếp chữ / viết: người chơi đã nghe từ, xem lại để học).</summary>
+    /// <summary>
+    /// Viết: <c>GET /api/vocab/{topic}/write?seed=</c> → tối đa 10 câu, mỗi câu chỉ có id + nghĩa. Chủ đề không có → 404.
+    /// </summary>
+    [HttpGet("{topic}/write")]
+    [ProducesResponseType<WriteResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<WriteResponse>> Write(string topic, [FromQuery] int? seed, CancellationToken cancellationToken)
+    {
+        var model = await contentRepository.GetVocabTopicAsync(topic, cancellationToken);
+        if (model is null)
+        {
+            return NotFound();
+        }
+
+        var words = WriteGame.CreateRound(model, seed ?? Random.Shared.Next());
+        return new WriteResponse(model.Slug, words.Select(w => new WriteQuestionDto(w.Id, w.Vi)).ToList());
+    }
+
+    /// <summary>Gợi ý trò Viết: <c>GET /api/vocab/{topic}/hint/{wordId}</c> → âm tiết đầu + số âm tiết. Không có → 404.</summary>
+    [HttpGet("{topic}/hint/{wordId}")]
+    [ProducesResponseType<WriteHint>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<WriteHint>> Hint(string topic, string wordId, CancellationToken cancellationToken)
+    {
+        var word = await FindWordAsync(topic, wordId, cancellationToken);
+        return word is null ? NotFound() : WriteGame.Hint(word);
+    }
+
+    /// <summary>Kết quả kèm đáp án chuẩn (trò xếp chữ / viết: người chơi đã trả lời, xem lại để học).</summary>
     private static VocabCheckResponse Reveal(bool correct, TopicWord word) =>
         new(correct, word.Ko, RomanizationService.Romanize(word.Primary), word.Note);
 
@@ -132,18 +169,20 @@ public sealed record MatchBoardDto(IReadOnlyList<MatchWordDto> Words, IReadOnlyL
 
 public sealed record MatchResponse(string Topic, int PenaltySeconds, IReadOnlyList<MatchBoardDto> Boards);
 
-/// <param name="Kind"><c>meaning</c> (ghép cặp) · <c>build</c> (xếp chữ).</param>
+/// <param name="Kind"><c>meaning</c> (ghép cặp) · <c>build</c> (xếp chữ) · <c>write</c> (viết).</param>
 public sealed record VocabCheckRequest(string? Topic, string? WordId, string? Kind, string? Answer)
 {
     public const int MaxAnswerLength = 200;
 }
 
 /// <param name="Expected">Đáp án chuẩn (chỉ trả với xếp chữ / viết).</param>
+/// <param name="Hints">Viết sai: chỗ khác theo từng âm tiết, VD "Âm tiết 2: 선 → 산 (nguyên âm ㅓ → ㅏ)".</param>
 public sealed record VocabCheckResponse(
     bool Correct,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Expected = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Romanization = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Note = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Note = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Hints = null);
 
 /// <param name="Vi">Nghĩa (câu hỏi).</param>
 /// <param name="Speak">Chữ được đọc.</param>
@@ -151,3 +190,7 @@ public sealed record VocabCheckResponse(
 public sealed record BuildPuzzleDto(string Id, string Vi, string Speak, string Mode, IReadOnlyList<string> Blocks, IReadOnlyList<int> SlotGroups);
 
 public sealed record BuildResponse(string Topic, IReadOnlyList<BuildPuzzleDto> Puzzles);
+
+public sealed record WriteQuestionDto(string Id, string Vi);
+
+public sealed record WriteResponse(string Topic, IReadOnlyList<WriteQuestionDto> Questions);

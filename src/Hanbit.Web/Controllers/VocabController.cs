@@ -41,6 +41,14 @@ public sealed class VocabController(IContentRepository contentRepository) : Cont
         return topic is null ? NotFound() : View(TopicCardViewModel.From(topic));
     }
 
+    /// <summary>Trò 4 — Viết tiếng Hàn (câu hỏi lấy qua <c>GET /api/vocab/{slug}/write</c>).</summary>
+    [HttpGet("{slug}/viet")]
+    public async Task<IActionResult> Write(string slug, CancellationToken cancellationToken)
+    {
+        var topic = await contentRepository.GetVocabTopicAsync(slug, cancellationToken);
+        return topic is null ? NotFound() : View(TopicCardViewModel.From(topic));
+    }
+
     /// <summary>Trò 3 — Nghe và xếp chữ (câu hỏi lấy qua <c>GET /api/vocab/{slug}/build</c>).</summary>
     [HttpGet("{slug}/xep-chu")]
     public async Task<IActionResult> Build(string slug, CancellationToken cancellationToken)

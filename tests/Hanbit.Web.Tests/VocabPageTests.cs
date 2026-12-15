@@ -68,4 +68,34 @@ public class VocabPageTests(WebApplicationFactory<Program> factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
+
+    [Theory]
+    [InlineData("flashcard")]
+    [InlineData("ghep-cap")]
+    [InlineData("xep-chu")]
+    [InlineData("viet")]
+    public async Task GamePages_Render_AndTopicLinksToEach(string game)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync($"/tu-vung/mon-an/{game}");
+        var topicHtml = await client.GetStringAsync("/tu-vung/mon-an");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        topicHtml.ShouldContain($"href=\"/tu-vung/mon-an/{game}\"");
+        topicHtml.ShouldNotContain("Sắp có");
+    }
+
+    [Theory]
+    [InlineData("/tu-vung/khong-co/ghep-cap")]
+    [InlineData("/tu-vung/khong-co/xep-chu")]
+    [InlineData("/tu-vung/khong-co/viet")]
+    public async Task GamePages_UnknownTopic_Return404(string path)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync(path);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
 }

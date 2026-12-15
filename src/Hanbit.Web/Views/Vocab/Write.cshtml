@@ -1,0 +1,113 @@
+@model Hanbit.Web.Models.Vocab.TopicCardViewModel
+@{
+    var topicHref = $"/tu-vung/{Model.Slug}";
+    ViewData["Title"] = $"Viết tiếng Hàn — {Model.TitleVi}";
+    ViewData["Description"] = $"Đọc nghĩa và gõ lại từ tiếng Hàn chủ đề {Model.TitleVi}.";
+}
+
+@section Head {
+    <script type="module" src="~/js/vocab-write.js" asp-append-version="true"></script>
+}
+
+<div class="mx-auto max-w-2xl px-4 py-6 sm:py-10" x-data="vocabWrite({ topic: '@Model.Slug' })" data-testid="write-game">
+    <div class="flex items-center gap-3">
+        <a href="@topicHref" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-surface" aria-label="Thoát, về chủ đề" data-testid="game-exit">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </a>
+        <div class="h-3 flex-1 overflow-hidden rounded-full bg-border" role="progressbar" aria-label="Số câu đã trả lời"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" x-bind:aria-valuenow="percent">
+            <div class="h-full w-0 rounded-full bg-secondary transition-[width] duration-300 ease-out" x-bind:style="`width: ${percent}%`"></div>
+        </div>
+        <span class="shrink-0 text-sm text-ink-muted" data-testid="write-count"><span x-text="answered">0</span>/<span x-text="total">0</span></span>
+    </div>
+
+    <h1 class="mt-6 text-sm font-semibold text-secondary">Viết tiếng Hàn · @Model.TitleVi</h1>
+    <p class="sr-only" aria-live="polite" x-text="announce"></p>
+
+    <p x-show="phase === 'loading'" class="mt-6 text-ink-muted">Đang tải câu hỏi…</p>
+    <div x-show="phase === 'error'" x-cloak class="mt-6" role="alert">
+        <p class="text-danger">Không tải được câu hỏi. Kiểm tra kết nối rồi thử lại.</p>
+        <hb-button class="mt-4" x-on:click="load()">Thử lại</hb-button>
+    </div>
+
+    @* ───────── Câu hỏi ───────── *@
+    <section x-show="phase === 'playing'" x-cloak class="mt-4" aria-label="Câu hỏi">
+        <div class="rounded-2xl border border-border bg-surface p-6">
+            <p class="text-sm text-ink-muted">Viết bằng tiếng Hàn:</p>
+            <p class="mt-1 text-2xl font-bold" data-testid="write-prompt" x-text="current?.vi"></p>
+            <p x-show="hint" class="mt-2 text-sm text-ink-muted" data-testid="write-hint">
+                Gợi ý: bắt đầu bằng <span lang="ko" class="font-ko text-lg font-semibold text-ink" x-text="hint?.first"></span>,
+                có <span x-text="hint?.syllables"></span> âm tiết
+            </p>
+        </div>
+
+        <form class="mt-4" x-on:submit.prevent="submit()">
+            <label for="write-answer" class="text-sm font-semibold">Câu trả lời của bạn</label>
+            <input id="write-answer" x-ref="input" x-model="answer" x-bind:readonly="!!result" data-testid="write-input"
+                   lang="ko" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="100"
+                   class="font-ko mt-1 block h-14 w-full rounded-xl border-2 bg-surface px-4 text-2xl"
+                   x-bind:class="result ? (result.correct ? 'border-success' : 'border-danger') : 'border-border focus:border-secondary'" />
+
+            <div x-show="!result" class="mt-4 flex flex-wrap gap-3">
+                <hb-button variant="outline" x-on:click="showHint()" x-bind:disabled="!!hint" data-testid="write-hint-button">Gợi ý</hb-button>
+                <hb-button variant="ghost" x-on:click="skip()" data-testid="write-skip">Không biết</hb-button>
+                <hb-button type="submit" size="lg" class="ml-auto" x-bind:disabled="!answer.trim() || checking" data-testid="write-check">Kiểm tra</hb-button>
+            </div>
+
+            @* Kết quả *@
+            <div x-show="result" class="mt-4 rounded-2xl border-2 p-5" data-testid="write-result"
+                 x-bind:class="result?.correct ? 'border-success' : 'border-danger'">
+                <p class="font-semibold" x-bind:class="result?.correct ? 'text-success-ink' : 'text-danger'"
+                   x-text="result?.correct ? (hint ? 'Đúng (có dùng gợi ý)' : 'Chính xác!') : 'Chưa đúng — đáp án:'"></p>
+                <p class="mt-1">
+                    <span lang="ko" class="font-ko text-2xl font-bold" data-testid="write-expected" x-text="result?.expected"></span>
+                    <span class="ml-2 text-sm italic text-ink-muted" x-text="result?.romanization"></span>
+                </p>
+                <ul x-show="result?.hints?.length" class="mt-2 list-disc space-y-1 pl-5 text-sm" data-testid="write-diff">
+                    <template x-for="line in result?.hints ?? []" x-bind:key="line">
+                        <li x-text="line"></li>
+                    </template>
+                </ul>
+                <p x-show="result?.note" class="mt-2 text-sm text-ink-muted" x-text="result?.note"></p>
+                <p x-show="result && !result.correct" class="mt-1 text-sm text-ink-muted">Câu này sẽ được hỏi lại ở cuối lượt.</p>
+                <button type="submit" x-ref="next" data-testid="write-next"
+                        class="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-primary px-6 text-lg font-semibold text-bg hover:opacity-90">
+                    Tiếp
+                </button>
+            </div>
+        </form>
+
+        <details class="mt-6 text-sm text-ink-muted">
+            <summary class="cursor-pointer">Chưa gõ được chữ Hàn?</summary>
+            <ul class="mt-2 list-disc space-y-1 pl-5">
+                <li>Windows: Cài đặt → Thời gian và ngôn ngữ → Ngôn ngữ → Thêm <strong class="text-ink">tiếng Hàn</strong>, rồi bấm Win + Space để đổi bàn phím.</li>
+                <li>Điện thoại: thêm bàn phím <span lang="ko" class="font-ko text-ink">한국어</span> trong cài đặt bàn phím (Gboard / bàn phím iPhone).</li>
+                <li>Bỏ qua dấu cách, dấu câu và chữ hoa/thường khi chấm.</li>
+            </ul>
+        </details>
+    </section>
+
+    @* ───────── Kết thúc ───────── *@
+    <section x-show="phase === 'done'" x-cloak class="mt-6 rounded-2xl border border-border bg-surface p-6 text-center" data-testid="write-done">
+        <p class="text-2xl font-bold">Xong lượt!</p>
+        <p class="mt-2 text-ink-muted">
+            Đúng ngay: <strong class="text-ink" data-testid="write-score"><span x-text="count('correct')"></span>/<span x-text="total"></span></strong>
+            · Đúng nhờ gợi ý: <span x-text="count('hinted')"></span>
+            · Sai: <span x-text="count('wrong')"></span>
+        </p>
+        <template x-if="missed.length > 0">
+            <div class="mt-4 text-left">
+                <p class="text-sm font-semibold">Từ cần ôn thêm:</p>
+                <ul class="mt-2 divide-y divide-border">
+                    <template x-for="item in missed" x-bind:key="item.expected + item.vi">
+                        <li class="flex gap-3 py-2"><span lang="ko" class="font-ko font-semibold" x-text="item.expected"></span><span class="text-ink-muted" x-text="item.vi"></span></li>
+                    </template>
+                </ul>
+            </div>
+        </template>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <hb-button variant="secondary" x-on:click="load()" data-testid="write-again">Chơi lượt mới</hb-button>
+            <hb-button variant="outline" href="@topicHref">Về chủ đề</hb-button>
+        </div>
+    </section>
+</div>
