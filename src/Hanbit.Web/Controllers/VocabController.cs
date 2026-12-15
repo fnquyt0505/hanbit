@@ -32,4 +32,12 @@ public sealed class VocabController(IContentRepository contentRepository) : Cont
         var topic = await contentRepository.GetVocabTopicAsync(slug, cancellationToken);
         return topic is null ? NotFound() : View(FlashcardPageViewModel.From(topic));
     }
+
+    /// <summary>Trò 2 — Ghép cặp tính giờ (màn chơi lấy qua <c>GET /api/vocab/{slug}/match</c>).</summary>
+    [HttpGet("{slug}/ghep-cap")]
+    public async Task<IActionResult> Match(string slug, CancellationToken cancellationToken)
+    {
+        var topic = await contentRepository.GetVocabTopicAsync(slug, cancellationToken);
+        return topic is null ? NotFound() : View(TopicCardViewModel.From(topic));
+    }
 }

@@ -37,7 +37,7 @@ public sealed record VocabGame(string Slug, string Title, string Description, bo
     public static IReadOnlyList<VocabGame> All { get; } =
     [
         new("flashcard", "Flashcard", "Lật thẻ để ôn qua một lượt: tiếng Hàn ↔ nghĩa.", true),
-        new("ghep-cap", "Ghép cặp tính giờ", "Ghép từ tiếng Hàn với nghĩa càng nhanh càng tốt.", false),
+        new("ghep-cap", "Ghép cặp tính giờ", "Ghép từ tiếng Hàn với nghĩa càng nhanh càng tốt.", true),
         new("xep-chu", "Nghe và xếp chữ", "Nghe từ, xếp các khối chữ thành từ đúng.", false),
         new("viet", "Viết tiếng Hàn", "Đọc nghĩa, gõ lại từ bằng chữ Hàn.", false),
     ];

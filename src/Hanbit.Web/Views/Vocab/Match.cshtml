@@ -1,0 +1,89 @@
+@model Hanbit.Web.Models.Vocab.TopicCardViewModel
+@{
+    var topicHref = $"/tu-vung/{Model.Slug}";
+    ViewData["Title"] = $"Ghép cặp — {Model.TitleVi}";
+    ViewData["Description"] = $"Ghép từ tiếng Hàn chủ đề {Model.TitleVi} với nghĩa tiếng Việt, tính giờ.";
+    const string TileBase = "flex min-h-14 w-full items-center rounded-xl border-2 bg-surface px-3 py-2 text-left transition duration-150 ease-out disabled:cursor-default";
+}
+
+@section Head {
+    <script type="module" src="~/js/vocab-match.js" asp-append-version="true"></script>
+}
+
+<div class="mx-auto max-w-2xl px-4 py-6 sm:py-10" x-data="vocabMatch({ topic: '@Model.Slug' })" data-testid="match-game">
+    <div class="flex items-center gap-3">
+        <a href="@topicHref" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-surface" aria-label="Thoát, về chủ đề" data-testid="game-exit">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </a>
+        <div class="h-3 flex-1 overflow-hidden rounded-full bg-border" role="progressbar" aria-label="Số cặp đã ghép"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" x-bind:aria-valuenow="percent">
+            <div class="h-full w-0 rounded-full bg-secondary transition-[width] duration-300 ease-out" x-bind:style="`width: ${percent}%`"></div>
+        </div>
+        <span class="shrink-0 font-semibold tabular-nums" data-testid="match-clock" x-text="clock">0,0 giây</span>
+    </div>
+
+    <h1 class="mt-6 text-sm font-semibold text-secondary">Ghép cặp tính giờ · @Model.TitleVi</h1>
+    <p class="sr-only" aria-live="polite" x-text="announce"></p>
+
+    @* ───────── Bắt đầu ───────── *@
+    <section x-show="phase === 'ready' || phase === 'loading' || phase === 'error'" class="mt-4 rounded-2xl border border-border bg-surface p-6" data-testid="match-intro">
+        <h2 class="text-2xl font-bold">Ghép từ với nghĩa</h2>
+        <ul class="mt-3 list-disc space-y-1 pl-5 text-ink-muted">
+            <li>Chạm một từ tiếng Hàn rồi chạm nghĩa của nó (hoặc ngược lại).</li>
+            <li>Ghép đúng: hai ô mờ đi. Ghép sai: <strong class="text-ink">cộng 3 giây</strong>.</li>
+            <li>Mỗi lượt tối đa 2 màn × 5 cặp, từ được chọn ngẫu nhiên.</li>
+        </ul>
+        <p x-show="phase === 'error'" x-cloak class="mt-4 text-danger" role="alert">Không tải được màn chơi. Kiểm tra kết nối rồi thử lại.</p>
+        <div class="mt-6">
+            <hb-button size="lg" x-on:click="start()" x-bind:disabled="phase === 'loading'" data-testid="match-start">
+                <span x-text="phase === 'error' ? 'Thử lại' : 'Bắt đầu'">Bắt đầu</span>
+            </hb-button>
+        </div>
+    </section>
+
+    @* ───────── Màn chơi ───────── *@
+    <section x-show="phase === 'playing'" x-cloak class="mt-4" aria-label="Màn ghép cặp">
+        <p class="text-sm text-ink-muted">
+            Màn <span x-text="boardIndex + 1"></span>/<span x-text="boards.length"></span>
+            · Sai: <span data-testid="match-mistakes" x-text="mistakes">0</span>
+        </p>
+        <div class="mt-3 grid grid-cols-2 gap-3">
+            <ul class="space-y-3" aria-label="Từ tiếng Hàn">
+                <template x-for="w in words" x-bind:key="w.id">
+                    <li>
+                        <button type="button" class="@TileBase" data-testid="match-word" x-bind:data-word="w.id"
+                                x-on:click="pickWord(w)" x-bind:disabled="w.matched" x-bind:aria-pressed="(selectedWord === w.id).toString()"
+                                x-bind:class="w.matched ? 'border-success opacity-40' : wrongWord === w.id ? 'border-danger' : selectedWord === w.id ? 'border-secondary bg-bg' : 'border-border hover:border-secondary'">
+                            <span lang="ko" class="font-ko text-lg font-semibold" x-text="w.ko"></span>
+                        </button>
+                    </li>
+                </template>
+            </ul>
+            <ul class="space-y-3" aria-label="Nghĩa tiếng Việt">
+                <template x-for="(m, i) in meanings" x-bind:key="boardIndex + '-' + i">
+                    <li>
+                        <button type="button" class="@TileBase" data-testid="match-meaning"
+                                x-on:click="pickMeaning(i)" x-bind:disabled="m.matched" x-bind:aria-pressed="(selectedMeaning === i).toString()"
+                                x-bind:class="m.matched ? 'border-success opacity-40' : wrongMeaning === i ? 'border-danger' : selectedMeaning === i ? 'border-secondary bg-bg' : 'border-border hover:border-secondary'">
+                            <span x-text="m.text"></span>
+                        </button>
+                    </li>
+                </template>
+            </ul>
+        </div>
+    </section>
+
+    @* ───────── Kết quả ───────── *@
+    <section x-show="phase === 'done'" x-cloak class="mt-4 rounded-2xl border border-border bg-surface p-6 text-center" data-testid="match-done">
+        <p class="text-2xl font-bold">Hoàn thành!</p>
+        <p class="mt-3 text-4xl font-bold tabular-nums" data-testid="match-total" x-text="totalText"></p>
+        <p class="mt-2 text-ink-muted">
+            Thời gian <span x-text="clock"></span>
+            · Sai <span x-text="mistakes"></span> lần (+<span x-text="mistakes * penaltySeconds"></span> giây)
+        </p>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <hb-button variant="secondary" x-on:click="start()" data-testid="match-again">Chơi lại</hb-button>
+            <hb-button variant="outline" href="@topicHref">Về chủ đề</hb-button>
+        </div>
+    </section>
+</div>
