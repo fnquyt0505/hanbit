@@ -1,6 +1,7 @@
 // Trò 3 — Nghe và xếp chữ (T12.3): câu hỏi lấy từ GET /api/vocab/{topic}/build, chấm qua POST /api/vocab/check
 // (kind = build). Câu sai được hỏi lại 1 lần ở cuối lượt; điểm tính theo lần trả lời đầu tiên.
 import { apiFetch } from './api.js';
+import { playSound } from './sound-effects.js';
 import { speak } from './speech.js';
 import { resultState } from './vocab-progress.js';
 
@@ -135,6 +136,7 @@ document.addEventListener('alpine:init', () => {
           this.missed.push({ vi: puzzle.vi, expected: this.result.expected });
         }
       }
+      playSound(this.result.correct ? 'correct' : 'wrong');
       this.announce = this.result.correct ? 'Đúng!' : `Chưa đúng. Đáp án: ${this.result.expected}`;
     },
     next() {

@@ -22,6 +22,7 @@
             <div class="h-full w-0 rounded-full bg-secondary transition-[width] duration-300 ease-out" x-bind:style="`width: ${percent}%`"></div>
         </div>
         <span class="shrink-0 text-sm text-ink-muted" data-testid="flashcard-count"><span x-text="learned">0</span>/<span x-text="sessionSize">@Model.CardCount</span></span>
+        <partial name="_SoundToggle" />
     </div>
 
     <h1 class="mt-6 text-sm font-semibold text-secondary">Flashcard · @topic.TitleVi</h1>

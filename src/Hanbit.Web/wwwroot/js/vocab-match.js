@@ -1,6 +1,7 @@
 // Trò 2 — Ghép cặp tính giờ (T12.2): màn chơi lấy từ GET /api/vocab/{topic}/match (không kèm đáp án),
 // mỗi cặp chấm qua POST /api/vocab/check (kind = meaning). Sai → cộng giây phạt.
 import { apiFetch } from './api.js';
+import { playSound } from './sound-effects.js';
 import { speak } from './speech.js';
 import { formatDuration, resultState } from './vocab-progress.js';
 
@@ -123,8 +124,10 @@ document.addEventListener('alpine:init', () => {
         if (correct) {
           this.words.find((w) => w.id === wordId).matched = true;
           this.meanings[meaningIndex].matched = true;
+          playSound('correct');
           this.announce = 'Đúng.';
         } else {
+          playSound('wrong');
           this.mistakes++;
           this.wrongWord = wordId;
           this.wrongMeaning = meaningIndex;

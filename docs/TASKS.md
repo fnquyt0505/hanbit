@@ -112,6 +112,7 @@
 - [x] **T12.5** Sao 1–3 cho mỗi trò + kỷ lục ghép cặp: tính ở Domain, lưu trong `LearnerProgress` (tăng `SchemaVersion` + migrate + gộp/đồng bộ), hiện trên thẻ chủ đề và trang chủ đề.
 - [x] **T12.6** Trò 5 **Phát âm** (người dùng yêu cầu 2026-12-15): đọc to từ, trình duyệt nhận dạng giọng nói (Web Speech API, ko-KR), server chấm % theo phụ âm/nguyên âm/patchim + nhận xét + chỗ khác; dưới 70% phải phát âm lại (3 lần chưa đạt → được bỏ qua); chữ số máy trả về được đọc lại thành chữ Hàn; sao như các trò khác.
 - [x] **T12.7** Tạm ẩn **Bài học** và **Ôn tập** (người dùng yêu cầu 2026-12-15): cờ `Features:Lessons` / `Features:Review` — production tắt, Development/test bật; tắt → trang "Sắp ra mắt" (noindex), API 404, mục menu "Sắp ra mắt" không bấm được, bỏ liên kết ở trang chủ/tổng quan/hồ sơ và sitemap.
+- [x] **T12.8** Âm thanh trò chơi ôn từ (người dùng yêu cầu 2026-12-15): "ting" khi đúng (cả phát âm đạt), âm trầm khi sai, chuỗi nốt khi xong lượt — tổng hợp bằng Web Audio, nút loa bật/tắt ở mỗi trò (lưu qua `progress-store.js`).
 
 ## Backlog
 

@@ -2,6 +2,7 @@
 // (Web Speech API, ko-KR) → gửi các câu nghe được tới POST /api/vocab/pronounce → server chấm % + nhận xét.
 // Dưới 70% phải phát âm lại (sau 3 lần chưa đạt được phép bỏ qua). Âm thanh không gửi tới server Hanbit.
 import { apiFetch } from './api.js';
+import { playSound } from './sound-effects.js';
 import { speak } from './speech.js';
 import { resultState } from './vocab-progress.js';
 
@@ -202,6 +203,7 @@ document.addEventListener('alpine:init', () => {
       this.attempts++;
       this.words[word.id] = word;
       this.best[word.id] = Math.max(this.best[word.id] ?? 0, this.assessment.percent);
+      playSound(this.assessment.passed ? 'correct' : 'wrong');
       if (this.assessment.passed) {
         this.outcomes[word.id] = this.attempts === 1 ? OUTCOME.first : OUTCOME.retry;
         this.announce = `Đạt ${this.assessment.percent}%. ${this.assessment.verdict}`;
