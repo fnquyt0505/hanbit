@@ -1,0 +1,26 @@
+{
+  "slug": "mau-cau-thuong-gap",
+  "order": 20,
+  "title_vi": "Câu hỏi và mẫu câu thường gặp",
+  "title_ko": "유용한 표현",
+  "words": [
+    { "id": "t20-01", "ko": "안녕하세요.", "vi": "Xin chào.", "lessons": [2], "extra": true },
+    { "id": "t20-02", "ko": "어서 오세요.", "vi": "Mời vào ạ.", "lessons": [2], "extra": true },
+    { "id": "t20-03", "ko": "N 주세요.", "vi": "Cho tôi N ạ.", "lessons": [2], "answers": ["주세요", "N 주세요"], "note": "Thay N bằng danh từ, VD 물 주세요.", "extra": true },
+    { "id": "t20-04", "ko": "네, 여기 있어요.", "vi": "Vâng, đây ạ.", "lessons": [2], "extra": true },
+    { "id": "t20-05", "ko": "감사해요.", "vi": "Cảm ơn.", "lessons": [2], "extra": true },
+    { "id": "t20-06", "ko": "이거는 뭐예요?", "vi": "Cái này là cái gì?", "lessons": [2], "extra": true },
+    { "id": "t20-07", "ko": "여기가 어디예요?", "vi": "Đây là đâu?", "lessons": [4], "extra": true },
+    { "id": "t20-08", "ko": "어디에 있어요?", "vi": "Có ở đâu?", "lessons": [4] },
+    { "id": "t20-09", "ko": "오늘이 며칠이에요?", "vi": "Hôm nay là ngày mấy?", "lessons": [5] },
+    { "id": "t20-10", "ko": "오늘이 무슨 요일이에요?", "vi": "Hôm nay là thứ mấy?", "lessons": [5] },
+    { "id": "t20-11", "ko": "생일이 언제예요?", "vi": "Sinh nhật là khi nào?", "lessons": [5] },
+    { "id": "t20-12", "ko": "얼마예요?", "vi": "Bao nhiêu tiền?", "lessons": [6] },
+    { "id": "t20-13", "ko": "무슨 음식을 좋아해요?", "vi": "Bạn thích món ăn gì?", "lessons": [6] },
+    { "id": "t20-14", "ko": "무슨 과일을 좋아해요?", "vi": "Bạn thích trái cây nào?", "lessons": [6] },
+    { "id": "t20-15", "ko": "어때요?", "vi": "Như thế nào?", "lessons": [7] },
+    { "id": "t20-16", "ko": "날씨가 어때요?", "vi": "Thời tiết như thế nào?", "lessons": [7] },
+    { "id": "t20-17", "ko": "무슨 계절을 좋아해요?", "vi": "Bạn thích mùa nào?", "lessons": [7] },
+    { "id": "t20-18", "ko": "영화를 볼까요?", "vi": "Chúng ta xem phim nhé?", "lessons": [8] }
+  ]
+}

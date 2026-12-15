@@ -1,0 +1,32 @@
+{
+  "slug": "so-thich-giai-tri",
+  "order": 15,
+  "title_vi": "Sở thích, thể thao và giải trí",
+  "title_ko": "취미 · 운동 · 여가",
+  "words": [
+    { "id": "t15-01", "ko": "축구를 하다", "vi": "Chơi bóng đá", "lessons": [8] },
+    { "id": "t15-02", "ko": "농구를 하다", "vi": "Chơi bóng rổ", "lessons": [8] },
+    { "id": "t15-03", "ko": "게임을 하다", "vi": "Chơi game", "lessons": [8] },
+    { "id": "t15-04", "ko": "치다", "vi": "Đánh, chơi", "lessons": [8] },
+    { "id": "t15-05", "ko": "탁구를 치다", "vi": "Đánh bóng bàn", "lessons": [8] },
+    { "id": "t15-06", "ko": "배드민턴을 치다", "vi": "Đánh cầu lông", "lessons": [8] },
+    { "id": "t15-07", "ko": "테니스를 치다", "vi": "Đánh tennis", "lessons": [8] },
+    { "id": "t15-08", "ko": "골프를 치다", "vi": "Chơi golf", "lessons": [8] },
+    { "id": "t15-09", "ko": "볼링을 치다", "vi": "Chơi bowling", "lessons": [8] },
+    { "id": "t15-10", "ko": "당구를 치다", "vi": "Chơi bi-a", "lessons": [8] },
+    { "id": "t15-11", "ko": "피아노를 치다", "vi": "Chơi piano", "lessons": [8] },
+    { "id": "t15-12", "ko": "기타를 치다", "vi": "Chơi guitar", "lessons": [8] },
+    { "id": "t15-13", "ko": "타다", "vi": "Cưỡi, đi (xe), trượt", "lessons": [8] },
+    { "id": "t15-14", "ko": "스키를 타다", "vi": "Trượt tuyết", "lessons": [8] },
+    { "id": "t15-15", "ko": "스케이트를 타다", "vi": "Trượt băng", "lessons": [8] },
+    { "id": "t15-16", "ko": "자전거를 타다", "vi": "Đi xe đạp", "lessons": [8] },
+    { "id": "t15-17", "ko": "낮잠을 자다", "vi": "Ngủ trưa", "lessons": [8] },
+    { "id": "t15-18", "ko": "노래방에 가다", "vi": "Đi hát karaoke", "lessons": [8] },
+    { "id": "t15-19", "ko": "등산을 하다", "vi": "Đi leo núi", "lessons": [8] },
+    { "id": "t15-20", "ko": "찜질방에 가다", "vi": "Đi nhà tắm hơi", "lessons": [8] },
+    { "id": "t15-21", "ko": "산책을 하다", "vi": "Đi dạo", "lessons": [8] },
+    { "id": "t15-22", "ko": "여행을 하다", "vi": "Đi du lịch", "lessons": [8] },
+    { "id": "t15-23", "ko": "음악을 듣다", "vi": "Nghe nhạc", "lessons": [3, 8], "extra": true },
+    { "id": "t15-24", "ko": "놀다", "vi": "Chơi", "lessons": [8], "extra": true }
+  ]
+}

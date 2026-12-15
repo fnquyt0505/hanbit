@@ -1,0 +1,24 @@
+{
+  "slug": "thoi-tiet-mua",
+  "order": 13,
+  "title_vi": "Thời tiết và mùa",
+  "title_ko": "날씨 · 계절",
+  "words": [
+    { "id": "t13-01", "ko": "날씨", "vi": "Thời tiết", "lessons": [7] },
+    { "id": "t13-02", "ko": "흐리다", "vi": "Âm u, nhiều mây", "lessons": [7] },
+    { "id": "t13-03", "ko": "맑다", "vi": "Trong xanh, quang đãng", "lessons": [7] },
+    { "id": "t13-04", "ko": "덥다", "vi": "Nóng", "lessons": [7] },
+    { "id": "t13-05", "ko": "춥다", "vi": "Lạnh", "lessons": [7] },
+    { "id": "t13-06", "ko": "따뜻하다", "vi": "Ấm áp", "lessons": [7] },
+    { "id": "t13-07", "ko": "시원하다", "vi": "Mát mẻ", "lessons": [7] },
+    { "id": "t13-08", "ko": "비가 오다", "vi": "Trời mưa", "lessons": [7] },
+    { "id": "t13-09", "ko": "눈이 오다", "vi": "Tuyết rơi", "lessons": [7] },
+    { "id": "t13-10", "ko": "바람", "vi": "Gió", "lessons": [7], "extra": true },
+    { "id": "t13-11", "ko": "계절", "vi": "Mùa", "lessons": [7], "extra": true },
+    { "id": "t13-12", "ko": "사계절", "vi": "Bốn mùa", "lessons": [7] },
+    { "id": "t13-13", "ko": "봄", "vi": "Mùa xuân", "lessons": [7] },
+    { "id": "t13-14", "ko": "여름", "vi": "Mùa hạ", "lessons": [7] },
+    { "id": "t13-15", "ko": "가을", "vi": "Mùa thu", "lessons": [7] },
+    { "id": "t13-16", "ko": "겨울", "vi": "Mùa đông", "lessons": [7] }
+  ]
+}

@@ -6,10 +6,10 @@
 
 |                                 |                                                                                                                                                           |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Giai đoạn                     | 11 — Khóa theo giáo trình SNU 1A |
-| Task đang làm                 | —                                                                                                                                                        |
+| Giai đoạn                     | 12 — Ôn từ vựng theo chủ đề bằng trò chơi (song song: 11 — khóa SNU 1A) |
+| Task đang làm                 | T12.2 Ghép cặp tính giờ |
 | Production                      | https://hanbit.onrender.com (Render free, Singapore — ngủ khi không có truy cập, request đầu chậm)                                                |
-| Task tiếp theo                 | **T11.1** người dùng học thử 2 bài SNU 1A → soạn tiếp bài 3–8 (T11.2) · T10.1 chờ thử trên điện thoại |
+| Task tiếp theo                 | T12.3 Nghe và xếp chữ → T12.4 Viết tiếng Hàn → T12.5 sao & tiến độ · **T11.1** người dùng học thử 2 bài SNU 1A → soạn tiếp bài 3–8 · T10.1 chờ thử trên điện thoại |
 | Việc song song (người dùng) | Tạo monitor UptimeRobot cho `/health` (câu hỏi 14) · (tùy chọn) thêm `docker` làm required check trong ruleset `main-protection` |
 | Blocker                         | —                                                                                                                                                        |
 
@@ -24,6 +24,13 @@
 | Quy ước | Repo, tool, file tạm lớn → đặt trên ổ **D**                                                                                       |
 
 ## ✅ Đã hoàn thành
+
+### 2026-12-15 — T12.1 Từ vựng theo chủ đề: dữ liệu, trang chủ đề, trò Flashcard
+- Người dùng gửi file từ vựng tự soạn (bài 2–8) và yêu cầu ôn theo chủ đề bằng 4 trò chơi; chốt phương án: Flashcard → Ghép cặp tính giờ → Nghe và xếp chữ → Viết tiếng Hàn (giai đoạn 12 trong TASKS).
+- Đã làm: `content/topics/*.json` — 20 chủ đề, 392 mục, giữ nguyên nghĩa của người dùng; từ có 2 dạng (`밑 / 아래`, `이거 / 이것`, `잔 / 컵`…) và số thuần Hàn (`하나` / `한`) có `answers` để chấp nhận cả hai khi gõ; mẫu `이 + N`, `N 주세요.` có đáp án chữ Hàn thuần. Phần trong ngoặc làm lộ đáp án (`Đi bộ (걸어요)`, `Tháng 6 (khác 육월)`) chuyển sang `note`. Domain `VocabTopic`/`TopicWord`, validator (slug = tên file, order/id không trùng, nghĩa không trùng trong chủ đề, đáp án phải có chữ Hàn), `IContentRepository.GetVocabTopicsAsync/GetVocabTopicAsync`. Trang `/tu-vung` (20 thẻ chủ đề), `/tu-vung/{slug}` (4 trò + danh sách từ, phiên âm, số bài, nút nghe), `/tu-vung/{slug}/flashcard` (lật thẻ, đảo chiều nghĩa trước, trộn thẻ, "Chưa nhớ" đưa thẻ về cuối, tổng kết "nhớ ngay lần đầu" + ôn lại thẻ chưa nhớ, phím tắt Space/←/→). Mục "Từ vựng" trên sidebar + thanh dưới (6 mục); sitemap thêm 21 trang.
+- Kèm theo (PR riêng #70): nâng các gói Microsoft 10.0.15 → 10.0.16 do NuGet báo lỗ hổng làm restore lỗi.
+- Kiểm tra: validator ✅ (34 file) · build ✅ 0 warning · test ✅ (Infrastructure +10: validate chủ đề, repository sắp theo order/slug lạ; Web +6: danh sách 20 chủ đề, trang chủ đề, JSON flashcard, 404; E2E +2 flashcard + axe 3 trang mới).
+- Tiếp theo: T12.2 Ghép cặp tính giờ
 
 ### 2026-12-02 — Bảng phụ âm cuối (patchim) trong phần Hangul
 - Người dùng yêu cầu. Đã làm: `Domain/Hangul/Batchim.cs` (tự biên soạn theo 표준 발음법 제8–11항): 7 âm đại diện ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅇ phủ đủ 16 phụ âm cuối đơn, mỗi chữ có ví dụ + cách đọc thực tế; 8 phụ âm cuối kép thường gặp. Trang mới `/hangul/patchim`: thẻ 7 âm (gợi ý đọc cho người Việt, nghe từng ví dụ), nối âm 연음 (6 ví dụ), bảng phụ âm cuối kép + ngoại lệ. Thẻ liên kết trên `/hangul`, sitemap thêm trang.
@@ -469,6 +476,7 @@
 | 2026-11-24      | Nút đánh giá ôn tập giữ 4 màu ngữ nghĩa (ngoại lệ DESIGN §2) · chống cold start bằng UptimeRobot ping `/health` mỗi 5 phút (không nâng gói Render) | Người dùng chọn (câu hỏi 13, 14) |
 | 2026-11-28      | Nhắc học: **Web Push** + **GitHub Actions cron** + quy tắc **chưa học hôm nay** (giờ tự chọn, mặc định 20:00 VN, tối đa 1 lần/ngày) | Người dùng chọn. Free, không dịch vụ ngoài; Render free ngủ nên phải có lịch bên ngoài đánh thức |
 | 2026-11-28      | Tự cài đặt mã hóa Web Push (RFC 8291 `aes128gcm` + RFC 8292 VAPID) thay package `WebPush` | Package dùng bản nháp `aesgcm` → dịch vụ push Apple (iPhone) không nhận; bỏ luôn `Portable.BouncyCastle` đã ngừng phát triển. Kiểm bằng vector RFC 8291 Phụ lục A |
+| 2026-12-15      | `content/topics/`: từ vựng theo chủ đề lấy từ file **người dùng tự soạn** — nghĩa của người dùng coi như đã duyệt, không cần ghi nguồn; ôn bằng 4 trò (Flashcard → Ghép cặp tính giờ → Nghe và xếp chữ → Viết), tiến độ tách khỏi SRS | Người dùng yêu cầu và xác nhận (không phải dữ liệu AI tự bịa, không phải giáo trình có bản quyền) |
 
 ---
 

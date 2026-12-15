@@ -1,0 +1,14 @@
+{
+  "slug": "trai-cay",
+  "order": 5,
+  "title_vi": "Trái cây",
+  "title_ko": "과일",
+  "words": [
+    { "id": "t05-01", "ko": "과일", "vi": "Trái cây", "lessons": [3, 6], "extra": true },
+    { "id": "t05-02", "ko": "귤", "vi": "Quýt", "lessons": [6] },
+    { "id": "t05-03", "ko": "딸기", "vi": "Dâu tây", "lessons": [6] },
+    { "id": "t05-04", "ko": "사과", "vi": "Táo", "lessons": [6] },
+    { "id": "t05-05", "ko": "수박", "vi": "Dưa hấu", "lessons": [6] },
+    { "id": "t05-06", "ko": "바나나", "vi": "Chuối", "lessons": [2], "extra": true }
+  ]
+}

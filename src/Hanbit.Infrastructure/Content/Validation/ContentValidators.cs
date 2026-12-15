@@ -232,3 +232,39 @@ public sealed class TypeAnswerExerciseValidator : ExerciseValidator<TypeAnswerEx
         RuleForEach(x => x.AcceptedAnswers).Required();
     }
 }
+
+public sealed class TopicWordValidator : AbstractValidator<TopicWord>
+{
+    public TopicWordValidator()
+    {
+        RuleFor(x => x.Id).Required().Slug();
+        RuleFor(x => x.Ko).Required().ContainsHangul();
+        RuleFor(x => x.Vi).Required();
+        RuleFor(x => x.Lessons).MinCount(1).Distinct();
+        RuleForEach(x => x.Lessons).GreaterThan(0).WithMessage("số bài phải lớn hơn 0.");
+        RuleFor(x => x.Answers)
+            .Must(answers => answers is null || (answers.Count > 0 && answers.Distinct().Count() == answers.Count))
+            .WithMessage("nếu có thì cần ít nhất 1 đáp án và không trùng lặp (bỏ trường đi nếu không dùng).");
+        RuleForEach(x => x.Answers).Required().ContainsHangul();
+        RuleFor(x => x.Note).NotBlankWhenPresent();
+    }
+}
+
+public sealed class VocabTopicValidator : AbstractValidator<VocabTopic>
+{
+    /// <summary>Trò ghép cặp cần ít nhất 4 cặp.</summary>
+    public const int MinWords = 4;
+
+    public VocabTopicValidator()
+    {
+        RuleFor(x => x.Slug).Required().Slug();
+        RuleFor(x => x.Order).GreaterThan(0).WithMessage("phải lớn hơn 0.");
+        RuleFor(x => x.TitleVi).Required();
+        RuleFor(x => x.TitleKo).Required().ContainsHangul();
+        RuleFor(x => x.Words).MinCount(MinWords);
+        RuleFor(x => x.Words)
+            .Must(words => words.Select(w => w.Vi).Distinct(StringComparer.Ordinal).Count() == words.Count)
+            .WithMessage("có nghĩa tiếng Việt bị trùng trong chủ đề (trò Viết không biết đáp án nào).");
+        RuleForEach(x => x.Words).SetValidator(new TopicWordValidator());
+    }
+}

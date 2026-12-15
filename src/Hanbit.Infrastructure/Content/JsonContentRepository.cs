@@ -104,6 +104,29 @@ public sealed class JsonContentRepository(IMemoryCache cache, IOptions<ContentOp
         return Pick(ids, grammar);
     }
 
+    public Task<IReadOnlyList<VocabTopic>> GetVocabTopicsAsync(CancellationToken cancellationToken) =>
+        GetCachedAsync<IReadOnlyList<VocabTopic>>("topics", async ct =>
+        {
+            var topics = new List<VocabTopic>();
+            foreach (var file in EnumerateJson(ContentPaths.TopicsDirectory))
+            {
+                topics.Add(await ReadRequiredAsync<VocabTopic>(file, ct));
+            }
+
+            return topics.OrderBy(t => t.Order).ToList();
+        }, cancellationToken);
+
+    public async Task<VocabTopic?> GetVocabTopicAsync(string slug, CancellationToken cancellationToken)
+    {
+        if (!ContentPaths.IsValidSlug(slug))
+        {
+            return null;
+        }
+
+        var topics = await GetVocabTopicsAsync(cancellationToken);
+        return topics.FirstOrDefault(t => t.Slug == slug);
+    }
+
     private static List<T> Pick<T>(IEnumerable<string> ids, IReadOnlyDictionary<string, T> source) =>
         ids.Select(id => source.TryGetValue(id, out var value) ? value : default)
             .OfType<T>()

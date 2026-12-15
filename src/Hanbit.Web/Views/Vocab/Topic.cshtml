@@ -1,0 +1,66 @@
+@model Hanbit.Web.Models.Vocab.TopicPageViewModel
+@{
+    var topic = Model.Topic;
+    ViewData["Title"] = $"{topic.TitleVi} — Từ vựng";
+    ViewData["Description"] = $"{topic.WordCount} từ vựng tiếng Hàn chủ đề {topic.TitleVi} ({topic.TitleKo}): nghe phát âm và ôn bằng trò chơi.";
+}
+
+<div class="mx-auto max-w-4xl px-4 py-8 sm:py-12" data-testid="topic-page" data-topic="@topic.Slug">
+    <p class="text-sm text-ink-muted">
+        <a href="/tu-vung" class="text-secondary underline underline-offset-2">Từ vựng</a> <span aria-hidden="true">/</span> Chủ đề @topic.Order
+    </p>
+    <h1 class="mt-2 text-3xl font-bold">@topic.TitleVi</h1>
+    <p lang="ko" class="font-ko mt-1 text-lg text-ink-muted">@topic.TitleKo</p>
+
+    <section class="mt-8" aria-labelledby="games-title">
+        <h2 id="games-title" class="text-xl font-bold">Ôn bằng trò chơi</h2>
+        <ol class="mt-4 grid gap-3 sm:grid-cols-2" data-testid="topic-games">
+            @for (var i = 0; i < Model.Games.Count; i++)
+            {
+                var game = Model.Games[i];
+                <li class="flex flex-col rounded-xl border border-border bg-surface p-5" data-game="@game.Slug">
+                    <p class="text-sm font-semibold text-ink-muted">Trò @(i + 1)</p>
+                    <p class="text-lg font-semibold">@game.Title</p>
+                    <p class="mt-1 flex-1 text-sm text-ink-muted">@game.Description</p>
+                    <div class="mt-4">
+                        @if (game.Available)
+                        {
+                            <hb-button href="/tu-vung/@topic.Slug/@game.Slug" size="sm">Chơi</hb-button>
+                        }
+                        else
+                        {
+                            <span class="text-sm text-ink-muted">Sắp có</span>
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+    </section>
+
+    <section class="mt-10" aria-labelledby="words-title">
+        <h2 id="words-title" class="text-xl font-bold">Danh sách từ <span class="text-base font-normal text-ink-muted">· @topic.WordCount từ</span></h2>
+        <ul class="mt-4 divide-y divide-border rounded-xl border border-border bg-surface" data-testid="topic-words">
+            @foreach (var word in Model.Words)
+            {
+                <li class="flex items-center gap-3 px-4 py-3" data-word="@word.Id">
+                    <div class="min-w-0 flex-1">
+                        <p>
+                            <span lang="ko" class="font-ko text-lg font-semibold">@word.Ko</span>
+                            <span class="ml-2 text-sm italic text-ink-muted">@word.Romanization</span>
+                        </p>
+                        <p>@word.Vi</p>
+                        @if (word.Note is not null)
+                        {
+                            <p class="text-sm text-ink-muted">@word.Note</p>
+                        }
+                    </div>
+                    <span class="hidden shrink-0 text-xs text-ink-muted sm:inline" title="@(word.Extra ? "Từ trong phần ngữ pháp, ví dụ hoặc bài tập" : "Từ vựng chính của bài")">
+                        @word.LessonsLabel@(word.Extra ? " *" : "")
+                    </span>
+                    <audio-button text="@word.Speak" size="sm" />
+                </li>
+            }
+        </ul>
+        <p class="mt-2 text-xs text-ink-muted">* Từ lấy từ phần ngữ pháp, ví dụ hoặc bài tập — không nằm trong danh sách từ vựng chính của bài.</p>
+    </section>
+</div>

@@ -45,6 +45,8 @@ public sealed class SeoController(IContentRepository contentRepository, IOptions
             paths.AddRange(course.Lessons.OrderBy(l => l.Order).Select(l => $"/learn/{course.Slug}/{l.Slug}"));
         }
 
+        paths.Add("/tu-vung");
+        paths.AddRange((await contentRepository.GetVocabTopicsAsync(cancellationToken)).Select(t => $"/tu-vung/{t.Slug}"));
         paths.Add("/nguon-du-lieu");
 
         var document = new XDocument(

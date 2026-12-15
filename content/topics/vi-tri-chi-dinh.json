@@ -1,0 +1,23 @@
+{
+  "slug": "vi-tri-chi-dinh",
+  "order": 8,
+  "title_vi": "Vị trí và từ chỉ định",
+  "title_ko": "위치 · 지시어",
+  "words": [
+    { "id": "t08-01", "ko": "앞", "vi": "Phía trước", "lessons": [4] },
+    { "id": "t08-02", "ko": "뒤", "vi": "Phía sau", "lessons": [4] },
+    { "id": "t08-03", "ko": "위", "vi": "Phía trên", "lessons": [4] },
+    { "id": "t08-04", "ko": "밑 / 아래", "vi": "Phía dưới", "lessons": [4], "answers": ["밑", "아래"] },
+    { "id": "t08-05", "ko": "안", "vi": "Bên trong", "lessons": [4] },
+    { "id": "t08-06", "ko": "밖", "vi": "Bên ngoài", "lessons": [4] },
+    { "id": "t08-07", "ko": "옆", "vi": "Bên cạnh", "lessons": [4] },
+    { "id": "t08-08", "ko": "여기", "vi": "Đây, nơi này", "lessons": [4], "extra": true },
+    { "id": "t08-09", "ko": "어디", "vi": "Đâu, ở đâu", "lessons": [4], "extra": true },
+    { "id": "t08-10", "ko": "이거 / 이것", "vi": "Cái này (gần người nói)", "lessons": [2], "answers": ["이거", "이것"], "extra": true },
+    { "id": "t08-11", "ko": "그거 / 그것", "vi": "Cái đó (gần người nghe)", "lessons": [2], "answers": ["그거", "그것"], "extra": true },
+    { "id": "t08-12", "ko": "저거 / 저것", "vi": "Cái kia (xa cả hai)", "lessons": [2], "answers": ["저거", "저것"], "extra": true },
+    { "id": "t08-13", "ko": "이 + N", "vi": "… này", "lessons": [8], "answers": ["이"], "note": "Đứng trước danh từ.", "extra": true },
+    { "id": "t08-14", "ko": "그 + N", "vi": "… đó", "lessons": [8], "answers": ["그"], "note": "Đứng trước danh từ.", "extra": true },
+    { "id": "t08-15", "ko": "저 + N", "vi": "… kia", "lessons": [8], "answers": ["저"], "note": "Đứng trước danh từ.", "extra": true }
+  ]
+}

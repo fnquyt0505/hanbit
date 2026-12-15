@@ -1,0 +1,108 @@
+@model Hanbit.Web.Models.Vocab.FlashcardPageViewModel
+@{
+    var topic = Model.Topic;
+    var topicHref = $"/tu-vung/{topic.Slug}";
+    ViewData["Title"] = $"Flashcard — {topic.TitleVi}";
+    ViewData["Description"] = $"Ôn {topic.WordCount} từ vựng tiếng Hàn chủ đề {topic.TitleVi} bằng flashcard.";
+}
+
+@section Head {
+    <script type="module" src="~/js/vocab-flashcard.js" asp-append-version="true"></script>
+}
+
+<script type="application/json" id="flashcard-data">@Html.Raw(Model.CardsJson)</script>
+
+<div class="mx-auto max-w-2xl px-4 py-6 sm:py-10" x-data="vocabFlashcard" x-on:keydown.window="onKey($event)" data-testid="flashcard">
+    <div class="flex items-center gap-3">
+        <a href="@topicHref" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-surface" aria-label="Thoát, về chủ đề" data-testid="game-exit">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </a>
+        <div class="h-3 flex-1 overflow-hidden rounded-full bg-border" role="progressbar" aria-label="Số thẻ đã nhớ"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" x-bind:aria-valuenow="percent">
+            <div class="h-full w-0 rounded-full bg-secondary transition-[width] duration-300 ease-out" x-bind:style="`width: ${percent}%`"></div>
+        </div>
+        <span class="shrink-0 text-sm text-ink-muted" data-testid="flashcard-count"><span x-text="learned">0</span>/<span x-text="sessionSize">@Model.CardCount</span></span>
+    </div>
+
+    <p class="mt-6 text-sm font-semibold text-secondary">Flashcard · @topic.TitleVi</p>
+
+    <div class="mt-3 flex flex-wrap gap-2">
+        <button type="button" class="rounded-full border px-3 py-1 text-sm" x-on:click="toggleReverse()"
+                x-bind:class="reverse ? 'border-secondary text-secondary' : 'border-border text-ink-muted'"
+                x-bind:aria-pressed="reverse.toString()" aria-pressed="false" data-testid="flashcard-reverse">
+            Đảo chiều: nghĩa trước
+        </button>
+        <button type="button" class="rounded-full border px-3 py-1 text-sm" x-on:click="toggleShuffle()"
+                x-bind:class="shuffled ? 'border-secondary text-secondary' : 'border-border text-ink-muted'"
+                x-bind:aria-pressed="shuffled.toString()" aria-pressed="false" data-testid="flashcard-shuffle">
+            Trộn thẻ
+        </button>
+    </div>
+
+    @* ───────── Thẻ đang xem ───────── *@
+    <section x-show="!done" aria-label="Thẻ hiện tại">
+        <div class="relative mt-4">
+            <button type="button" x-on:click="flip()" data-testid="flashcard-card"
+                    class="flex min-h-64 w-full flex-col items-center justify-center rounded-2xl border border-border bg-surface p-8 text-center hover:border-secondary">
+                <template x-if="card">
+                    <span class="block w-full">
+                        @* Mặt trước *@
+                        <span x-show="!reverse" class="block">
+                            <span lang="ko" class="font-ko block text-4xl font-bold sm:text-5xl" x-text="card.ko" data-testid="flashcard-front"></span>
+                            <span class="mt-2 block text-sm italic text-ink-muted" x-text="card.romanization"></span>
+                        </span>
+                        <span x-show="reverse" class="block text-2xl font-bold sm:text-3xl" x-text="card.vi" data-testid="flashcard-front-vi"></span>
+
+                        @* Mặt sau *@
+                        <span x-show="flipped" class="mt-6 block border-t border-border pt-6" data-testid="flashcard-back">
+                            <span x-show="!reverse" class="block text-2xl font-semibold" x-text="card.vi"></span>
+                            <span x-show="reverse" class="block">
+                                <span lang="ko" class="font-ko block text-4xl font-bold" x-text="card.ko"></span>
+                                <span class="mt-2 block text-sm italic text-ink-muted" x-text="card.romanization"></span>
+                            </span>
+                            <span x-show="card.note" class="mt-3 block text-sm text-ink-muted" x-text="card.note"></span>
+                        </span>
+                        <span x-show="!flipped" class="mt-6 block text-sm text-ink-muted">Bấm để lật thẻ</span>
+                    </span>
+                </template>
+            </button>
+            <button type="button" x-on:click="say()" x-show="!reverse || flipped" data-testid="flashcard-speak"
+                    class="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full border border-border bg-surface text-secondary hover:border-secondary"
+                    aria-label="Nghe phát âm">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+            </button>
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 gap-3" x-show="flipped">
+            <hb-button variant="outline" size="lg" x-on:click="answer(false)" data-testid="flashcard-again">Chưa nhớ</hb-button>
+            <hb-button size="lg" x-on:click="answer(true)" data-testid="flashcard-known">Đã nhớ</hb-button>
+        </div>
+        <div class="mt-6" x-show="!flipped">
+            <hb-button variant="secondary" size="lg" block="true" x-on:click="flip()" data-testid="flashcard-flip">Lật thẻ</hb-button>
+        </div>
+        <p class="mt-4 hidden text-center text-xs text-ink-muted lg:block">Phím tắt: Space lật thẻ · → đã nhớ · ← chưa nhớ</p>
+    </section>
+
+    @* ───────── Kết thúc lượt ───────── *@
+    <section x-show="done" x-cloak class="mt-6 rounded-2xl border border-border bg-surface p-6 text-center" data-testid="flashcard-done" aria-live="polite">
+        <p class="text-2xl font-bold">Xong lượt ôn!</p>
+        <p class="mt-2 text-ink-muted">
+            Nhớ ngay lần đầu: <strong class="text-ink" data-testid="flashcard-first-try"><span x-text="firstTryCount"></span>/<span x-text="sessionSize"></span></strong> thẻ
+        </p>
+        <template x-if="missedCards.length > 0">
+            <div class="mt-4 text-left">
+                <p class="text-sm font-semibold">Thẻ cần ôn thêm:</p>
+                <ul class="mt-2 divide-y divide-border">
+                    <template x-for="item in missedCards" x-bind:key="item.id">
+                        <li class="flex gap-3 py-2"><span lang="ko" class="font-ko font-semibold" x-text="item.ko"></span><span class="text-ink-muted" x-text="item.vi"></span></li>
+                    </template>
+                </ul>
+            </div>
+        </template>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <hb-button variant="secondary" x-show="missedCards.length > 0" x-on:click="retryMissed()" data-testid="flashcard-retry-missed">Ôn lại thẻ chưa nhớ</hb-button>
+            <hb-button variant="outline" x-on:click="restart()" data-testid="flashcard-restart">Ôn lại cả bộ</hb-button>
+            <hb-button variant="outline" href="@topicHref">Về chủ đề</hb-button>
+        </div>
+    </section>
+</div>

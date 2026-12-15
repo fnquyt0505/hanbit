@@ -1,0 +1,23 @@
+{
+  "slug": "mon-an",
+  "order": 4,
+  "title_vi": "Món ăn",
+  "title_ko": "음식",
+  "words": [
+    { "id": "t04-01", "ko": "음식", "vi": "Món ăn, đồ ăn", "lessons": [6], "extra": true },
+    { "id": "t04-02", "ko": "밥", "vi": "Cơm", "lessons": [3], "extra": true },
+    { "id": "t04-03", "ko": "빵", "vi": "Bánh mì", "lessons": [2], "extra": true },
+    { "id": "t04-04", "ko": "갈비탕", "vi": "Canh sườn bò", "lessons": [6] },
+    { "id": "t04-05", "ko": "김밥", "vi": "Cơm cuộn rong biển", "lessons": [6] },
+    { "id": "t04-06", "ko": "김치", "vi": "Kim chi", "lessons": [6] },
+    { "id": "t04-07", "ko": "김치찌개", "vi": "Canh kim chi", "lessons": [6] },
+    { "id": "t04-08", "ko": "냉면", "vi": "Mì lạnh", "lessons": [6] },
+    { "id": "t04-09", "ko": "라면", "vi": "Mì gói", "lessons": [6] },
+    { "id": "t04-10", "ko": "불고기", "vi": "Thịt bò xào", "lessons": [6] },
+    { "id": "t04-11", "ko": "비빔밥", "vi": "Cơm trộn", "lessons": [6] },
+    { "id": "t04-12", "ko": "샌드위치", "vi": "Bánh sandwich", "lessons": [6] },
+    { "id": "t04-13", "ko": "스파게티", "vi": "Mì spaghetti", "lessons": [6] },
+    { "id": "t04-14", "ko": "피자", "vi": "Pizza", "lessons": [6] },
+    { "id": "t04-15", "ko": "햄버거", "vi": "Hamburger", "lessons": [6] }
+  ]
+}

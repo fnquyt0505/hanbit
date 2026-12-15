@@ -1,0 +1,24 @@
+{
+  "slug": "hoat-dong-hang-ngay",
+  "order": 14,
+  "title_vi": "Hoạt động hằng ngày",
+  "title_ko": "일상생활",
+  "words": [
+    { "id": "t14-01", "ko": "공부하다", "vi": "Học", "lessons": [3] },
+    { "id": "t14-02", "ko": "밥을 먹다", "vi": "Ăn cơm", "lessons": [3] },
+    { "id": "t14-03", "ko": "숙제를 하다", "vi": "Làm bài tập", "lessons": [3] },
+    { "id": "t14-04", "ko": "영화를 보다", "vi": "Xem phim", "lessons": [3] },
+    { "id": "t14-05", "ko": "옷을 사다", "vi": "Mua quần áo", "lessons": [3] },
+    { "id": "t14-06", "ko": "운동하다", "vi": "Tập thể dục", "lessons": [3] },
+    { "id": "t14-07", "ko": "일하다", "vi": "Làm việc", "lessons": [3] },
+    { "id": "t14-08", "ko": "자다", "vi": "Ngủ", "lessons": [3] },
+    { "id": "t14-09", "ko": "책을 읽다", "vi": "Đọc sách", "lessons": [3] },
+    { "id": "t14-10", "ko": "친구를 만나다", "vi": "Gặp bạn bè", "lessons": [3] },
+    { "id": "t14-11", "ko": "커피를 마시다", "vi": "Uống cà phê", "lessons": [3] },
+    { "id": "t14-12", "ko": "태권도를 배우다", "vi": "Học taekwondo", "lessons": [3] },
+    { "id": "t14-13", "ko": "전화하다", "vi": "Gọi điện thoại", "lessons": [3], "extra": true },
+    { "id": "t14-14", "ko": "청소하다", "vi": "Dọn dẹp", "lessons": [3], "extra": true },
+    { "id": "t14-15", "ko": "일어나다", "vi": "Thức dậy", "lessons": [5], "extra": true },
+    { "id": "t14-16", "ko": "쉬다", "vi": "Nghỉ ngơi", "lessons": [5], "extra": true }
+  ]
+}

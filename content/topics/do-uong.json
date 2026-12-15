@@ -1,0 +1,12 @@
+{
+  "slug": "do-uong",
+  "order": 6,
+  "title_vi": "Đồ uống",
+  "title_ko": "음료",
+  "words": [
+    { "id": "t06-01", "ko": "물", "vi": "Nước", "lessons": [2] },
+    { "id": "t06-02", "ko": "주스", "vi": "Nước ép", "lessons": [2] },
+    { "id": "t06-03", "ko": "커피", "vi": "Cà phê", "lessons": [2], "extra": true },
+    { "id": "t06-04", "ko": "우유", "vi": "Sữa", "lessons": [2], "extra": true }
+  ]
+}

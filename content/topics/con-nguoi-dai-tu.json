@@ -1,0 +1,23 @@
+{
+  "slug": "con-nguoi-dai-tu",
+  "order": 9,
+  "title_vi": "Con người và đại từ",
+  "title_ko": "사람",
+  "words": [
+    { "id": "t09-01", "ko": "저", "vi": "Tôi (khiêm nhường)", "lessons": [3], "extra": true },
+    { "id": "t09-02", "ko": "제", "vi": "Của tôi", "lessons": [6], "extra": true },
+    { "id": "t09-03", "ko": "우리", "vi": "Chúng tôi, chúng ta", "lessons": [4], "extra": true },
+    { "id": "t09-04", "ko": "사람", "vi": "Người", "lessons": [8], "extra": true },
+    { "id": "t09-05", "ko": "친구", "vi": "Bạn bè", "lessons": [2], "extra": true },
+    { "id": "t09-06", "ko": "여자 친구", "vi": "Bạn gái", "lessons": [2], "extra": true },
+    { "id": "t09-07", "ko": "선생님", "vi": "Giáo viên", "lessons": [2], "extra": true },
+    { "id": "t09-08", "ko": "학생", "vi": "Học sinh", "lessons": [2], "extra": true },
+    { "id": "t09-09", "ko": "엄마", "vi": "Mẹ (thân mật)", "lessons": [2], "extra": true },
+    { "id": "t09-10", "ko": "아빠", "vi": "Bố (thân mật)", "lessons": [2], "extra": true },
+    { "id": "t09-11", "ko": "어머니", "vi": "Mẹ", "lessons": [3], "extra": true },
+    { "id": "t09-12", "ko": "아버지", "vi": "Bố", "lessons": [3], "extra": true },
+    { "id": "t09-13", "ko": "언니", "vi": "Chị gái (em gái gọi)", "lessons": [4], "extra": true },
+    { "id": "t09-14", "ko": "동생", "vi": "Em", "lessons": [2], "extra": true },
+    { "id": "t09-15", "ko": "남동생", "vi": "Em trai", "lessons": [3], "extra": true }
+  ]
+}
