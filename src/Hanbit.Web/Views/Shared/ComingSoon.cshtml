@@ -1,0 +1,21 @@
+@model Hanbit.Web.Hosting.Feature
+@* Tính năng đang tạm ẩn (FeatureOptions) — RequiresFeatureAttribute trả view này thay cho trang thật. *@
+@{
+    var name = Model == Hanbit.Web.Hosting.Feature.Lessons ? "Bài học" : "Ôn tập";
+    ViewData["Title"] = $"{name} — Sắp ra mắt";
+    ViewData["NoIndex"] = true;
+    ViewData["Description"] = $"Phần {name} của Hanbit đang được hoàn thiện và sẽ sớm ra mắt.";
+}
+
+<div class="mx-auto max-w-xl px-4 py-12 text-center sm:py-20" data-testid="coming-soon" data-feature="@Model.ToString().ToLowerInvariant()">
+    <p class="inline-flex rounded-full bg-surface px-3 py-1 text-sm font-semibold text-secondary ring-1 ring-border">Sắp ra mắt</p>
+    <h1 class="mt-4 text-3xl font-bold">@name</h1>
+    <p class="mt-3 text-ink-muted">
+        Phần này đang được hoàn thiện và sẽ sớm mở cho mọi người. Trong lúc chờ, bạn có thể học bảng chữ Hangul
+        hoặc ôn từ vựng theo chủ đề bằng trò chơi.
+    </p>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <hb-button href="/tu-vung" size="lg">Ôn từ vựng theo chủ đề</hb-button>
+        <hb-button href="/hangul" variant="outline" size="lg">Học Hangul</hb-button>
+    </div>
+</div>

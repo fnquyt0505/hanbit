@@ -124,7 +124,14 @@
                 </ul>
             </div>
             <p class="mt-3 text-sm text-ink-muted" x-show="loaded && (stats?.words.length ?? 0) === 0" x-cloak>
-                Chưa có từ nào — <a href="/learn/beginner" class="text-secondary underline underline-offset-2">học bài đầu tiên</a> để bắt đầu.
+                @if (FeatureOptions.Value.Lessons)
+                {
+                    <text>Chưa có từ nào — <a href="/learn/beginner" class="text-secondary underline underline-offset-2">học bài đầu tiên</a> để bắt đầu.</text>
+                }
+                else
+                {
+                    <text>Chưa có từ nào — từ được thêm khi học bài (phần Bài học sắp ra mắt).</text>
+                }
             </p>
         </section>
     </div>

@@ -2,6 +2,7 @@ using Hanbit.Application.Abstractions;
 using Hanbit.Application.Reviews;
 using Hanbit.Domain.Progress;
 using Hanbit.Domain.Srs;
+using Hanbit.Web.Hosting;
 using Hanbit.Web.Models.Learn;
 using Hanbit.Web.Models.Progress;
 
@@ -29,6 +30,7 @@ public sealed record GradeReviewResponse(ReviewCard Card, IReadOnlyList<DailyAct
 /// <summary>API ôn tập SRS stateless (ARCHITECTURE §4 — "Ôn tập").</summary>
 [ApiController]
 [Route("api/reviews")]
+[RequiresFeature(Feature.Review)]
 public sealed class ReviewsApiController(ReviewService reviewService, IClock clock) : ControllerBase
 {
     [HttpPost("due")]

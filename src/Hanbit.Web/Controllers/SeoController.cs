@@ -11,7 +11,10 @@ using Microsoft.Extensions.Options;
 namespace Hanbit.Web.Controllers;
 
 /// <summary>robots.txt + sitemap.xml (T7.4). Trang cá nhân (dashboard, ôn tập, hồ sơ) không có trong sitemap và gắn noindex.</summary>
-public sealed class SeoController(IContentRepository contentRepository, IOptions<SiteOptions> siteOptions) : Controller
+public sealed class SeoController(
+    IContentRepository contentRepository,
+    IOptions<SiteOptions> siteOptions,
+    IOptionsSnapshot<FeatureOptions> featureOptions) : Controller
 {
     private static readonly XNamespace SitemapNs = "http://www.sitemaps.org/schemas/sitemap/0.9";
 
@@ -36,10 +39,16 @@ public sealed class SeoController(IContentRepository contentRepository, IOptions
     public async Task<IActionResult> Sitemap(CancellationToken cancellationToken)
     {
         var baseUrl = siteOptions.Value.ResolveBaseUrl(Request);
-        var paths = new List<string> { "/", "/hangul", "/learn" };
+        var lessons = featureOptions.Value.Lessons; // bài học tạm ẩn → không đưa vào sitemap
+        var paths = new List<string> { "/", "/hangul" };
+        if (lessons)
+        {
+            paths.Add("/learn");
+        }
+
         paths.AddRange(HangulGroupInfo.All.Select(g => $"/hangul/{g.Slug}"));
         paths.Add("/hangul/patchim");
-        foreach (var course in await contentRepository.GetCoursesAsync(cancellationToken))
+        foreach (var course in lessons ? await contentRepository.GetCoursesAsync(cancellationToken) : [])
         {
             paths.Add($"/learn/{course.Slug}");
             paths.AddRange(course.Lessons.OrderBy(l => l.Order).Select(l => $"/learn/{course.Slug}/{l.Slug}"));

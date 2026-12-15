@@ -3,7 +3,8 @@
     ViewData["Title"] = "Tổng quan";
     ViewData["NoIndex"] = true;
     ViewData["Description"] = "Tổng quan tiến độ học tiếng Hàn: chuỗi ngày học, XP, thẻ cần ôn và bài học tiếp theo.";
-    var firstLessonHref = Model.Courses.Select(c => c.FirstLessonHref).FirstOrDefault(h => h is not null);
+    var features = FeatureOptions.Value;
+    var firstLessonHref =Model.Courses.Select(c => c.FirstLessonHref).FirstOrDefault(h => h is not null);
 }
 
 @section Head {
@@ -63,31 +64,55 @@
                     <div class="mt-6"><hb-button href="/hangul" size="lg" block="true" data-testid="continue-cta">Học Hangul</hb-button></div>
                 </div>
             </template>
-            <template x-if="loaded && !isNewLearner">
-                <div>
-                    <p class="mt-2 text-ink-muted" x-text="summary.nextLesson?.title ?? 'Bài học tiếp theo'"></p>
-                    <div class="mt-6">
-                        <a x-bind:href="summary.nextLesson?.href ?? '@(firstLessonHref ?? "/learn/beginner")'" data-testid="continue-cta"
-                           class="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary px-6 text-lg font-semibold text-bg hover:opacity-90 sm:w-auto">Tiếp tục</a>
+            @if (features.Lessons)
+            {
+                <template x-if="loaded && !isNewLearner">
+                    <div>
+                        <p class="mt-2 text-ink-muted" x-text="summary.nextLesson?.title ?? 'Bài học tiếp theo'"></p>
+                        <div class="mt-6">
+                            <a x-bind:href="summary.nextLesson?.href ?? '@(firstLessonHref ?? "/learn/beginner")'" data-testid="continue-cta"
+                               class="inline-flex h-12 w-full items-center justify-center rounded-full bg-primary px-6 text-lg font-semibold text-bg hover:opacity-90 sm:w-auto">Tiếp tục</a>
+                        </div>
                     </div>
-                </div>
-            </template>
+                </template>
+            }
+            else
+            {
+                @* Bài học tạm ẩn → gợi ý ôn từ vựng theo chủ đề *@
+                <template x-if="loaded && !isNewLearner">
+                    <div>
+                        <p class="mt-2 text-ink-muted">Ôn từ vựng theo chủ đề bằng 5 trò chơi.</p>
+                        <div class="mt-6"><hb-button href="/tu-vung" size="lg" block="true" data-testid="continue-cta">Ôn từ vựng</hb-button></div>
+                    </div>
+                </template>
+            }
         </section>
 
         @* Ôn tập *@
         <section class="rounded-xl border border-border bg-surface p-6" aria-labelledby="review-title" data-testid="review-card">
             <h2 id="review-title" class="text-lg font-semibold">Ôn tập</h2>
-            <span x-show="!loaded" class="mt-3 block h-5 w-1/2 animate-pulse rounded bg-border" aria-hidden="true"></span>
-            <p x-show="loaded && summary.dueCards === 0" x-cloak class="mt-2 text-ink-muted">Chưa có thẻ cần ôn. Học bài mới để thêm thẻ vào hàng ôn tập.</p>
-            <p x-show="loaded && summary.dueCards > 0" x-cloak class="mt-2 text-ink-muted">Hôm nay ôn <span class="font-semibold text-ink" x-text="summary.dueCards"></span> thẻ nhé.</p>
-            <div class="mt-6"><hb-button href="/review" variant="outline" size="lg" block="true" data-testid="review-cta"><span x-text="summary.dueCards > 0 ? `Ôn tập (${summary.dueCards} thẻ)` : 'Ôn tập'">Ôn tập</span></hb-button></div>
+            @if (features.Review)
+            {
+                <span x-show="!loaded" class="mt-3 block h-5 w-1/2 animate-pulse rounded bg-border" aria-hidden="true"></span>
+                <p x-show="loaded && summary.dueCards === 0" x-cloak class="mt-2 text-ink-muted">Chưa có thẻ cần ôn. Học bài mới để thêm thẻ vào hàng ôn tập.</p>
+                <p x-show="loaded && summary.dueCards > 0" x-cloak class="mt-2 text-ink-muted">Hôm nay ôn <span class="font-semibold text-ink" x-text="summary.dueCards"></span> thẻ nhé.</p>
+                <div class="mt-6"><hb-button href="/review" variant="outline" size="lg" block="true" data-testid="review-cta"><span x-text="summary.dueCards > 0 ? `Ôn tập (${summary.dueCards} thẻ)` : 'Ôn tập'">Ôn tập</span></hb-button></div>
+            }
+            else
+            {
+                <p class="mt-2 text-ink-muted" data-coming-soon>Ôn tập thẻ theo lịch lặp lại ngắt quãng — <span class="font-semibold text-ink">sắp ra mắt</span>.</p>
+            }
         </section>
     </div>
 
     @* Khóa học — dữ liệu server (content/) *@
     <section class="mt-10" aria-labelledby="courses-title">
         <h2 id="courses-title" class="text-xl font-bold">Khóa học</h2>
-        @if (Model.Courses.Count == 0)
+        @if (!features.Lessons)
+        {
+            <p class="mt-3 text-ink-muted" data-coming-soon>Các khóa học <span class="font-semibold text-ink">sắp ra mắt</span>. Trong lúc chờ, hãy học Hangul và ôn từ vựng theo chủ đề.</p>
+        }
+        else if (Model.Courses.Count == 0)
         {
             <p class="mt-3 text-ink-muted">Chưa có khóa học nào.</p>
         }

@@ -1,5 +1,6 @@
 using Hanbit.Application.Abstractions;
 using Hanbit.Application.Lessons;
+using Hanbit.Web.Hosting;
 using Hanbit.Web.Models.Learn;
 
 using Microsoft.AspNetCore.Mvc;
@@ -7,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Hanbit.Web.Controllers;
 
 [Route("learn")]
+[RequiresFeature(Feature.Lessons)]
 public sealed class LearnController(IContentRepository contentRepository, LessonService lessonService) : Controller
 {
     /// <summary>Danh sách khóa học: <c>/learn</c> (mục "Bài học" trên thanh điều hướng).</summary>

@@ -1,5 +1,6 @@
 using Hanbit.Application.Lessons;
 using Hanbit.Domain.Progress;
+using Hanbit.Web.Hosting;
 using Hanbit.Web.Models.Learn;
 using Hanbit.Web.Models.Progress;
 
@@ -9,6 +10,7 @@ namespace Hanbit.Web.Controllers.Api;
 
 /// <summary>API bài học stateless: lấy bài (không đáp án) và chấm từng bài tập.</summary>
 [ApiController]
+[RequiresFeature(Feature.Lessons)]
 public sealed class LessonsApiController(LessonService lessonService) : ControllerBase
 {
     /// <summary><c>GET /api/lessons/{course}/{lesson}</c> → từ vựng, ngữ pháp, bài tập (không đáp án). Không có → 404.</summary>
