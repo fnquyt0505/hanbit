@@ -117,6 +117,7 @@ public class GameScoringTests
     [InlineData("match", VocabGameKind.Match)]
     [InlineData("build", VocabGameKind.Build)]
     [InlineData("write", VocabGameKind.Write)]
+    [InlineData("speak", VocabGameKind.Speak)]
     public void Keys_RoundTrip(string key, VocabGameKind game)
     {
         GameScoring.Key(game).ShouldBe(key);

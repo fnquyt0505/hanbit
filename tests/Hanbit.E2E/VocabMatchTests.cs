@@ -74,7 +74,7 @@ public class VocabMatchTests(WebServerFixture server)
             .ToHaveAttributeAsync("aria-label", "Chưa chơi");
 
         await page.GotoAsync($"{server.BaseUrl}/tu-vung");
-        await Assertions.Expect(page.Locator("[data-topic=do-uong]").GetByTestId("topic-stars")).ToContainTextAsync("2/12");
+        await Assertions.Expect(page.Locator("[data-topic=do-uong]").GetByTestId("topic-stars")).ToContainTextAsync("2/15");
         await Assertions.Expect(page.Locator("[data-topic=mon-an]").GetByTestId("topic-stars")).ToBeHiddenAsync();
     }
 }

@@ -35,7 +35,9 @@ public partial class HardeningTests(WebApplicationFactory<Program> factory)
         headers.GetValues("X-Frame-Options").ShouldBe(["DENY"]);
         headers.GetValues("Referrer-Policy").ShouldBe(["strict-origin-when-cross-origin"]);
         headers.GetValues("Cross-Origin-Opener-Policy").ShouldBe(["same-origin"]);
-        headers.GetValues("Permissions-Policy").Single().ShouldContain("camera=()");
+        var permissions = headers.GetValues("Permissions-Policy").Single();
+        permissions.ShouldContain("camera=()");
+        permissions.ShouldContain("microphone=(self)"); // trò phát âm (T12.6) — chỉ trang của site
         headers.CacheControl!.NoCache.ShouldBeTrue();
 
         var csp = headers.GetValues("Content-Security-Policy").Single();

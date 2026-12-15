@@ -137,6 +137,55 @@ public sealed class VocabApiController(IContentRepository contentRepository, ICl
         return new WriteResponse(model.Slug, words.Select(w => new WriteQuestionDto(w.Id, w.Vi)).ToList());
     }
 
+    /// <summary>
+    /// Phát âm: <c>GET /api/vocab/{topic}/speak?seed=</c> → tối đa 10 từ để đọc to (chữ Hàn, phiên âm, nghĩa — người chơi cần thấy
+    /// từ để đọc). Chủ đề không có → 404.
+    /// </summary>
+    [HttpGet("{topic}/speak")]
+    [ProducesResponseType<SpeakResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<SpeakResponse>> Speak(string topic, [FromQuery] int? seed, CancellationToken cancellationToken)
+    {
+        var model = await contentRepository.GetVocabTopicAsync(topic, cancellationToken);
+        if (model is null)
+        {
+            return NotFound();
+        }
+
+        var words = SpeakGame.CreateRound(model, seed ?? Random.Shared.Next());
+        return new SpeakResponse(model.Slug, words
+            .Select(w => new SpeakQuestionDto(w.Id, w.Primary, w.Vi, RomanizationService.Romanize(w.Primary)))
+            .ToList());
+    }
+
+    /// <summary>
+    /// Chấm phát âm: <c>{ topic, wordId, transcripts[] }</c> (các câu trình duyệt nhận dạng được, tối đa 5) → phần trăm khớp,
+    /// đạt/chưa đạt (mốc 70%), câu nghe được, nhận xét, chỗ khác. Server không nhận/lưu âm thanh. Không hợp lệ → 400.
+    /// </summary>
+    [HttpPost("pronounce")]
+    [ProducesResponseType<SpeakAssessment>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<SpeakAssessment>> Pronounce(PronounceRequest request, CancellationToken cancellationToken)
+    {
+        var word = await FindWordAsync(request.Topic, request.WordId, cancellationToken);
+        if (word is null)
+        {
+            ModelState.AddModelError(nameof(request.WordId), "Không có từ này trong chủ đề.");
+            return ValidationProblem(ModelState);
+        }
+
+        if (request.Transcripts is null || request.Transcripts.Count > SpeakGame.MaxTranscripts
+            || request.Transcripts.Any(t => t is null || t.Length > SpeakGame.MaxTranscriptLength))
+        {
+            ModelState.AddModelError(
+                nameof(request.Transcripts),
+                $"Cần danh sách tối đa {SpeakGame.MaxTranscripts} câu nghe được, mỗi câu tối đa {SpeakGame.MaxTranscriptLength} ký tự.");
+            return ValidationProblem(ModelState);
+        }
+
+        return SpeakGame.Assess(word, request.Transcripts);
+    }
+
     /// <summary>Gợi ý trò Viết: <c>GET /api/vocab/{topic}/hint/{wordId}</c> → âm tiết đầu + số âm tiết. Không có → 404.</summary>
     [HttpGet("{topic}/hint/{wordId}")]
     [ProducesResponseType<WriteHint>(StatusCodes.Status200OK)]
@@ -166,7 +215,7 @@ public sealed class VocabApiController(IContentRepository contentRepository, ICl
 
         if (!GameScoring.TryParse(request.Game, out var game))
         {
-            ModelState.AddModelError(nameof(request.Game), "Trò chơi phải là flashcard, match, build hoặc write.");
+            ModelState.AddModelError(nameof(request.Game), "Trò chơi phải là flashcard, match, build, write hoặc speak.");
             return ValidationProblem(ModelState);
         }
 
@@ -273,3 +322,11 @@ public sealed record VocabResultRequest(
 /// <param name="Key">Key để lưu thành tích, VD <c>mon-an/match</c>.</param>
 /// <param name="Stars">Sao của lượt này.</param>
 public sealed record VocabResultResponse(string Key, GameRecord Record, int Stars, bool NewBestStars, bool NewBestTime);
+
+/// <param name="Ko">Từ cần đọc (dạng chuẩn).</param>
+public sealed record SpeakQuestionDto(string Id, string Ko, string Vi, string Romanization);
+
+public sealed record SpeakResponse(string Topic, IReadOnlyList<SpeakQuestionDto> Questions);
+
+/// <param name="Transcripts">Các khả năng máy nhận dạng giọng nói trả về (tốt nhất trước).</param>
+public sealed record PronounceRequest(string? Topic, string? WordId, IReadOnlyList<string?>? Transcripts);

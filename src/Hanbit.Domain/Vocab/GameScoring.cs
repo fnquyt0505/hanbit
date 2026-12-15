@@ -9,12 +9,13 @@ public enum VocabGameKind
     Match,
     Build,
     Write,
+    Speak,
 }
 
 /// <summary>Kết quả một lượt chơi do trình duyệt báo (không chống gian lận — MVP không có bảng xếp hạng).</summary>
 /// <param name="Correct">Số câu đúng ngay lần đầu, không dùng gợi ý (flashcard: số thẻ nhớ ngay).</param>
 /// <param name="Total">Số câu/thẻ/cặp của lượt.</param>
-/// <param name="Hinted">Trò viết: số câu đúng nhờ gợi ý.</param>
+/// <param name="Hinted">Trò viết: số câu đúng nhờ gợi ý · trò phát âm: số từ chỉ đạt sau khi nói lại.</param>
 /// <param name="Mistakes">Trò ghép cặp: số lần ghép sai.</param>
 /// <param name="TimeMs">Trò ghép cặp: tổng thời gian (ms, đã cộng giây phạt).</param>
 public sealed record GameRun(int Correct, int Total, int Hinted = 0, int Mistakes = 0, int? TimeMs = null);
@@ -28,7 +29,7 @@ public sealed record GameOutcome(int Stars, GameRecord Record, bool NewBestStars
 /// <summary>
 /// Tính sao cho trò ôn từ (T12.5). Hoàn thành lượt luôn được ít nhất 1 sao.
 /// <list type="bullet">
-/// <item>Flashcard / xếp chữ / viết: theo tỉ lệ đúng ngay lần đầu — ≥ 90% → 3 sao, ≥ 60% → 2 sao. Trò viết: câu đúng nhờ gợi ý tính nửa câu.</item>
+/// <item>Flashcard / xếp chữ / viết: theo tỉ lệ đúng ngay lần đầu — ≥ 90% → 3 sao, ≥ 60% → 2 sao. Trò viết: câu đúng nhờ gợi ý tính nửa câu; trò phát âm: từ đạt sau khi nói lại tính nửa.</item>
 /// <item>Ghép cặp: theo số lần sai — 0 → 3 sao, ≤ 3 → 2 sao; thời gian chỉ dùng làm kỷ lục.</item>
 /// </list>
 /// </summary>
@@ -43,7 +44,7 @@ public static class GameScoring
 
     public static IReadOnlyList<VocabGameKind> All { get; } = Enum.GetValues<VocabGameKind>();
 
-    /// <summary>Phần trò chơi trong key thành tích: <c>flashcard</c> · <c>match</c> · <c>build</c> · <c>write</c>.</summary>
+    /// <summary>Phần trò chơi trong key thành tích: <c>flashcard</c> · <c>match</c> · <c>build</c> · <c>write</c> · <c>speak</c>.</summary>
     public static string Key(VocabGameKind game) => game.ToString().ToLowerInvariant();
 
     public static bool TryParse(string? key, out VocabGameKind game)
@@ -83,7 +84,7 @@ public static class GameScoring
         return game switch
         {
             VocabGameKind.Match => StarsForMatch(run.Mistakes),
-            VocabGameKind.Write => StarsForAccuracy(correct + (0.5 * Math.Clamp(run.Hinted, 0, total - correct)), total),
+            VocabGameKind.Write or VocabGameKind.Speak => StarsForAccuracy(correct + (0.5 * Math.Clamp(run.Hinted, 0, total - correct)), total),
             _ => StarsForAccuracy(correct, total),
         };
     }

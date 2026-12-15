@@ -109,7 +109,7 @@ public static class WriteGame
             .FirstOrDefault() ?? candidates[0];
     }
 
-    private static string DescribeDifference(char actual, char expected)
+    internal static string DescribeDifference(char actual, char expected)
     {
         if (!HangulSyllable.IsSyllable(actual) || !HangulSyllable.IsSyllable(expected))
         {

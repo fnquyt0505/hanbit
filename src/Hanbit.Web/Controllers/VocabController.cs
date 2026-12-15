@@ -56,4 +56,12 @@ public sealed class VocabController(IContentRepository contentRepository) : Cont
         var topic = await contentRepository.GetVocabTopicAsync(slug, cancellationToken);
         return topic is null ? NotFound() : View(TopicCardViewModel.From(topic));
     }
+
+    /// <summary>Trò 5 — Phát âm (từ lấy qua <c>GET /api/vocab/{slug}/speak</c>, chấm qua <c>POST /api/vocab/pronounce</c>).</summary>
+    [HttpGet("{slug}/phat-am")]
+    public async Task<IActionResult> Speak(string slug, CancellationToken cancellationToken)
+    {
+        var topic = await contentRepository.GetVocabTopicAsync(slug, cancellationToken);
+        return topic is null ? NotFound() : View(TopicCardViewModel.From(topic));
+    }
 }

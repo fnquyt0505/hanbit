@@ -110,6 +110,7 @@
 - [x] **T12.3** Trò 3 **Nghe và xếp chữ**: Domain tách âm tiết + khối gây nhiễu (từ 1 âm tiết → xếp phụ âm/nguyên âm), chấm qua API; câu sai hỏi lại 1 lần cuối lượt, điểm theo lần đầu.
 - [x] **T12.4** Trò 4 **Viết tiếng Hàn**: chấm qua API (bỏ qua khoảng trắng/dấu câu, nhiều đáp án), so từng phụ âm/nguyên âm để chỉ chỗ sai, gợi ý âm tiết đầu + số âm tiết (tính "đúng nhờ gợi ý"), câu sai hỏi lại cuối lượt.
 - [x] **T12.5** Sao 1–3 cho mỗi trò + kỷ lục ghép cặp: tính ở Domain, lưu trong `LearnerProgress` (tăng `SchemaVersion` + migrate + gộp/đồng bộ), hiện trên thẻ chủ đề và trang chủ đề.
+- [x] **T12.6** Trò 5 **Phát âm** (người dùng yêu cầu 2026-12-15): đọc to từ, trình duyệt nhận dạng giọng nói (Web Speech API, ko-KR), server chấm % theo phụ âm/nguyên âm/patchim + nhận xét + chỗ khác; dưới 70% phải phát âm lại (3 lần chưa đạt → được bỏ qua); chữ số máy trả về được đọc lại thành chữ Hàn; sao như các trò khác.
 
 ## Backlog
 

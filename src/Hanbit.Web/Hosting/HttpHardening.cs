@@ -87,7 +87,7 @@ public static class HttpHardening
             var request = context.Request;
             headers.XContentTypeOptions = "nosniff";
             headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
-            headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
+            headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=(), payment=(), usb=()"; // micro: trò phát âm (T12.6), chỉ trang của site
             headers["Cross-Origin-Opener-Policy"] = "same-origin";
             headers.XFrameOptions = "DENY";
 

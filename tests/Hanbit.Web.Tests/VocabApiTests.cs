@@ -305,4 +305,66 @@ public class VocabApiTests(WebApplicationFactory<Program> factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
+
+    // ── Phát âm (T12.6) ──
+
+    [Fact]
+    public async Task Speak_ReturnsWordsToRead()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/vocab/vi-tri-chi-dinh/speak?seed=2");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<SpeakResponse>(TestJson.Options);
+        body!.Questions.Count.ShouldBe(10);
+        body.Questions.ShouldAllBe(q => q.Ko.Length > 0 && q.Vi.Length > 0 && q.Romanization.Length > 0);
+        body.Questions.ShouldNotContain(q => q.Ko.Contains('/')); // chỉ dạng chuẩn để đọc
+        (await client.GetAsync("/api/vocab/khong-co/speak")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Theory]
+    [InlineData("우유", 100, true)]
+    [InlineData("우요", 50, false)] // ㅇ đầu câm → chỉ so ㅜ ㅠ, sai 1/2
+    [InlineData("오이", 0, false)]
+    [InlineData("1", 0, false)]
+    public async Task Pronounce_ScoresHeardText(string heard, int percent, bool passed)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync("/api/vocab/pronounce", new PronounceRequest("do-uong", "t06-04", [heard]));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<Hanbit.Domain.Vocab.SpeakAssessment>(TestJson.Options);
+        body!.Percent.ShouldBe(percent);
+        body.Passed.ShouldBe(passed);
+        body.Heard.ShouldBe(heard);
+        body.Verdict.ShouldNotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task Pronounce_Invalid_Returns400()
+    {
+        using var client = factory.CreateClient();
+
+        (await client.PostAsJsonAsync("/api/vocab/pronounce", new PronounceRequest("do-uong", "khong-co", ["우유"]))).StatusCode
+            .ShouldBe(HttpStatusCode.BadRequest);
+        (await client.PostAsJsonAsync("/api/vocab/pronounce", new PronounceRequest("do-uong", "t06-04", null))).StatusCode
+            .ShouldBe(HttpStatusCode.BadRequest);
+        (await client.PostAsJsonAsync("/api/vocab/pronounce", new PronounceRequest("do-uong", "t06-04", ["a", "b", "c", "d", "e", "f"]))).StatusCode
+            .ShouldBe(HttpStatusCode.BadRequest);
+        (await client.PostAsJsonAsync("/api/vocab/pronounce", new PronounceRequest("do-uong", "t06-04", [new string('가', 201)]))).StatusCode
+            .ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Result_SpeakGame_Accepted()
+    {
+        using var response = await PostResultAsync(new { topic = "mon-an", game = "speak", correct = 8, total = 10, hinted = 2 });
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<VocabResultResponse>(TestJson.Options);
+        body!.Key.ShouldBe("mon-an/speak");
+        body.Stars.ShouldBe(3); // 8 + ½ × 2 = 9/10
+    }
 }
