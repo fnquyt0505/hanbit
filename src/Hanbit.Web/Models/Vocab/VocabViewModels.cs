@@ -39,7 +39,7 @@ public sealed record VocabGame(string Slug, string Title, string Description, bo
         new("flashcard", "Flashcard", "Lật thẻ để ôn qua một lượt: tiếng Hàn ↔ nghĩa.", true),
         new("ghep-cap", "Ghép cặp tính giờ", "Ghép từ tiếng Hàn với nghĩa càng nhanh càng tốt.", true),
         new("xep-chu", "Nghe và xếp chữ", "Nghe từ, xếp các khối chữ thành từ đúng.", true),
-        new("viet", "Viết tiếng Hàn", "Đọc nghĩa, gõ lại từ bằng chữ Hàn.", false),
+        new("viet", "Viết tiếng Hàn", "Đọc nghĩa, gõ lại từ bằng chữ Hàn.", true),
     ];
 }
 

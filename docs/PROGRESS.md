@@ -7,9 +7,9 @@
 |                                 |                                                                                                                                                           |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Giai đoạn                     | 12 — Ôn từ vựng theo chủ đề bằng trò chơi (song song: 11 — khóa SNU 1A) |
-| Task đang làm                 | T12.4 Viết tiếng Hàn |
+| Task đang làm                 | T12.5 Sao & tiến độ trò chơi |
 | Production                      | https://hanbit.onrender.com (Render free, Singapore — ngủ khi không có truy cập, request đầu chậm)                                                |
-| Task tiếp theo                 | T12.5 sao & tiến độ · **T11.1** người dùng học thử 2 bài SNU 1A → soạn tiếp bài 3–8 · T10.1 chờ thử trên điện thoại |
+| Task tiếp theo                 | **T11.1** người dùng học thử 2 bài SNU 1A → soạn tiếp bài 3–8 · T10.1 chờ thử trên điện thoại |
 | Việc song song (người dùng) | Tạo monitor UptimeRobot cho `/health` (câu hỏi 14) · (tùy chọn) thêm `docker` làm required check trong ruleset `main-protection` |
 | Blocker                         | —                                                                                                                                                        |
 
@@ -24,6 +24,11 @@
 | Quy ước | Repo, tool, file tạm lớn → đặt trên ổ **D**                                                                                       |
 
 ## ✅ Đã hoàn thành
+
+### 2026-12-15 — T12.4 Trò 4: Viết tiếng Hàn
+- Đã làm: Domain `Vocab/WriteGame` — chấm sau khi gọn câu trả lời (NFC, chỉ giữ chữ + số, chữ thường → bỏ dấu cách, dấu câu, hoa/thường), chấp nhận mọi đáp án trong `answers` (`밑`/`아래`, `하나`/`한`…). Sai → so với đáp án gần nhất: khác số âm tiết thì báo số âm tiết; cùng độ dài thì chỉ tối đa 3 âm tiết sai theo phụ âm đầu / nguyên âm / patchim (VD "Âm tiết 2: 선 → 산 (nguyên âm ㅓ → ㅏ)", "thiếu patchim ㄱ"); gõ chữ Latin → nhắc bật bàn phím tiếng Hàn. Gợi ý = âm tiết đầu + số âm tiết. API `GET /api/vocab/{topic}/write` (chỉ id + nghĩa), `GET /api/vocab/{topic}/hint/{id}`, `kind = write` ở `/api/vocab/check` (đáp án, phiên âm, ghi chú, chỗ sai; câu trả lời rỗng = "Không biết"). Trang `/tu-vung/{slug}/viet`: ô gõ tự focus, Enter để kiểm tra/sang câu, Gợi ý, Không biết, đọc đáp án sau khi chấm, câu sai hỏi lại cuối lượt; tổng kết đúng ngay / đúng nhờ gợi ý / sai; hướng dẫn cài bàn phím tiếng Hàn. Cả 4 trò đã mở trên trang chủ đề.
+- Kiểm tra: build ✅ 0 warning · format ✅ · test ✅ (Domain +29: gọn câu trả lời, đáp án thay thế, NFD, mô tả chỗ sai, đáp án gần nhất, gợi ý; Web +14: API viết/gợi ý/chấm, 4 trang trò chơi + 404; E2E +1 sai → gợi ý → đúng → tổng kết + axe).
+- Tiếp theo: T12.5 Sao & tiến độ trò chơi
 
 ### 2026-12-15 — T12.3 Trò 3: Nghe và xếp chữ
 - Đã làm: Domain `Vocab/BuildGame` — khối đáp án = âm tiết của dạng chuẩn (bỏ dấu cách/dấu câu); từ 1 âm tiết → phụ âm đầu + nguyên âm + patchim (VD 책 → ㅊ ㅐ ㄱ). Khối gây nhiễu (2, từ ≥ 4 âm tiết thì 3) tạo bằng cách đổi 1 thành phần sang chữ dễ nhầm (ㄱ↔ㅋ↔ㄲ, ㅓ↔ㅏ, ㅗ↔ㅜ, ㅐ↔ㅔ, patchim ㄴ↔ㅇ, thêm/bỏ patchim…), không trùng khối đúng; trộn không bao giờ ra đúng thứ tự đáp án; ô chia theo cụm từ (`비가 오다` → 2 + 2). Lượt ≤ 10 từ theo seed. Tách `Shuffler` dùng chung với ghép cặp. API `GET /api/vocab/{topic}/build` + `kind = build` ở `/api/vocab/check` (trả đáp án chuẩn, phiên âm, ghi chú sau khi trả lời). Trang `/tu-vung/{slug}/xep-chu`: nút nghe, nghĩa, ô trả lời (chạm để bỏ khối), khối để chọn, Xóa/Kiểm tra, kết quả + "hỏi lại cuối lượt", tổng kết "đúng ngay lần đầu" + danh sách từ cần ôn.

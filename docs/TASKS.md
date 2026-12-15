@@ -108,7 +108,7 @@
 - [x] **T12.1** Dữ liệu 20 chủ đề + validator + repository; trang `/tu-vung` (danh sách chủ đề), `/tu-vung/{slug}` (danh sách từ có nghe + 4 trò); mục "Từ vựng" trên thanh điều hướng; **trò 1 Flashcard** (lật thẻ, đảo chiều, trộn, "Chưa nhớ" quay lại cuối, ôn lại thẻ chưa nhớ, phím tắt).
 - [x] **T12.2** Trò 2 **Ghép cặp tính giờ**: Domain sinh màn (≤ 5 cặp, không để 2 từ cùng chữ Hàn trong 1 màn) + chấm cặp qua API (không gửi đáp án xuống); 2 màn/lượt, sai +3 giây. *(Kỷ lục thời gian lưu ở T12.5.)*
 - [x] **T12.3** Trò 3 **Nghe và xếp chữ**: Domain tách âm tiết + khối gây nhiễu (từ 1 âm tiết → xếp phụ âm/nguyên âm), chấm qua API; câu sai hỏi lại 1 lần cuối lượt, điểm theo lần đầu.
-- [ ] **T12.4** Trò 4 **Viết tiếng Hàn**: chấm qua API (bỏ qua khoảng trắng/dấu câu, nhiều đáp án), so từng phụ âm/nguyên âm để chỉ chỗ sai, gợi ý âm tiết đầu (trừ điểm), câu sai hỏi lại cuối lượt.
+- [x] **T12.4** Trò 4 **Viết tiếng Hàn**: chấm qua API (bỏ qua khoảng trắng/dấu câu, nhiều đáp án), so từng phụ âm/nguyên âm để chỉ chỗ sai, gợi ý âm tiết đầu + số âm tiết (tính "đúng nhờ gợi ý"), câu sai hỏi lại cuối lượt.
 - [ ] **T12.5** Sao 1–3 cho mỗi trò + kỷ lục ghép cặp: tính ở Domain, lưu trong `LearnerProgress` (tăng `SchemaVersion` + migrate + gộp/đồng bộ), hiện trên thẻ chủ đề và trang chủ đề.
 
 ## Backlog
