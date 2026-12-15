@@ -1,0 +1,117 @@
+@model Hanbit.Web.Models.Vocab.TopicCardViewModel
+@{
+    var topicHref = $"/tu-vung/{Model.Slug}";
+    ViewData["Title"] = $"Nghe và xếp chữ — {Model.TitleVi}";
+    ViewData["Description"] = $"Nghe từ tiếng Hàn chủ đề {Model.TitleVi} và xếp các khối chữ thành từ đúng.";
+    const string BlockBase = "font-ko inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border-2 px-3 text-xl font-semibold transition duration-150 ease-out";
+}
+
+@section Head {
+    <script type="module" src="~/js/vocab-build.js" asp-append-version="true"></script>
+}
+
+<div class="mx-auto max-w-2xl px-4 py-6 sm:py-10" x-data="vocabBuild({ topic: '@Model.Slug' })" data-testid="build-game">
+    <div class="flex items-center gap-3">
+        <a href="@topicHref" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-surface" aria-label="Thoát, về chủ đề" data-testid="game-exit">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </a>
+        <div class="h-3 flex-1 overflow-hidden rounded-full bg-border" role="progressbar" aria-label="Số câu đã trả lời"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" x-bind:aria-valuenow="percent">
+            <div class="h-full w-0 rounded-full bg-secondary transition-[width] duration-300 ease-out" x-bind:style="`width: ${percent}%`"></div>
+        </div>
+        <span class="shrink-0 text-sm text-ink-muted" data-testid="build-count"><span x-text="answered">0</span>/<span x-text="total">0</span></span>
+    </div>
+
+    <h1 class="mt-6 text-sm font-semibold text-secondary">Nghe và xếp chữ · @Model.TitleVi</h1>
+    <p class="sr-only" aria-live="polite" x-text="announce"></p>
+
+    <p x-show="phase === 'loading'" class="mt-6 text-ink-muted">Đang tải câu hỏi…</p>
+    <div x-show="phase === 'error'" x-cloak class="mt-6" role="alert">
+        <p class="text-danger">Không tải được câu hỏi. Kiểm tra kết nối rồi thử lại.</p>
+        <hb-button class="mt-4" x-on:click="load()">Thử lại</hb-button>
+    </div>
+
+    @* ───────── Câu hỏi ───────── *@
+    <section x-show="phase === 'playing'" x-cloak class="mt-4" aria-label="Câu hỏi">
+        <template x-if="current">
+            <div>
+                <div class="flex items-center gap-4 rounded-2xl border border-border bg-surface p-5">
+                    <button type="button" x-on:click="say()" data-testid="build-speak"
+                            class="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-bg hover:opacity-90" aria-label="Nghe từ">
+                        <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+                    </button>
+                    <div class="min-w-0">
+                        <p class="text-sm text-ink-muted" x-text="current.mode === 'jamo' ? 'Xếp phụ âm, nguyên âm thành từ:' : 'Xếp các âm tiết thành từ:'"></p>
+                        <p class="text-xl font-semibold" data-testid="build-prompt" x-text="current.vi"></p>
+                    </div>
+                </div>
+
+                @* Ô trả lời — chạm ô đã điền để bỏ khối *@
+                <div class="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3" data-testid="build-slots" aria-label="Câu trả lời">
+                    <template x-for="(row, r) in rows" x-bind:key="r">
+                        <div class="flex gap-2">
+                            <template x-for="cell in row" x-bind:key="cell.slot">
+                                <button type="button" x-on:click="unpick(cell.slot)" x-bind:disabled="!cell.text || result"
+                                        data-testid="build-slot" x-bind:aria-label="cell.text ? `Bỏ ${cell.text}` : 'Ô trống'"
+                                        class="@BlockBase border-dashed"
+                                        x-bind:class="result ? (result.correct ? 'border-success' : 'border-danger') : cell.text ? 'border-secondary bg-surface' : 'border-border'">
+                                    <span lang="ko" x-text="cell.text ?? ''"></span>
+                                </button>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+
+                @* Khối để chọn *@
+                <div class="mt-6 flex flex-wrap justify-center gap-2" aria-label="Các khối chữ">
+                    <template x-for="(block, i) in current.blocks" x-bind:key="current.id + '-' + i">
+                        <button type="button" x-on:click="pick(i)" x-bind:disabled="picked.includes(i) || !!result"
+                                data-testid="build-block" class="@BlockBase border-border bg-surface hover:border-secondary disabled:opacity-30">
+                            <span lang="ko" x-text="block"></span>
+                        </button>
+                    </template>
+                </div>
+
+                <div x-show="!result" class="mt-6 flex gap-3">
+                    <hb-button variant="outline" size="lg" x-on:click="clear()" x-bind:disabled="picked.length === 0" data-testid="build-clear">Xóa</hb-button>
+                    <hb-button size="lg" class="flex-1" x-on:click="check()" x-bind:disabled="!full || checking" data-testid="build-check">Kiểm tra</hb-button>
+                </div>
+
+                @* Kết quả *@
+                <template x-if="result">
+                    <div class="mt-6 rounded-2xl border-2 p-5" data-testid="build-result"
+                         x-bind:class="result.correct ? 'border-success' : 'border-danger'">
+                        <p class="font-semibold" x-bind:class="result.correct ? 'text-success-ink' : 'text-danger'" x-text="result.correct ? 'Chính xác!' : 'Chưa đúng — đáp án:'"></p>
+                        <p class="mt-1">
+                            <span lang="ko" class="font-ko text-2xl font-bold" data-testid="build-expected" x-text="result.expected"></span>
+                            <span class="ml-2 text-sm italic text-ink-muted" x-text="result.romanization"></span>
+                        </p>
+                        <p x-show="result.note" class="mt-1 text-sm text-ink-muted" x-text="result.note"></p>
+                        <p x-show="!result.correct" class="mt-1 text-sm text-ink-muted">Câu này sẽ được hỏi lại ở cuối lượt.</p>
+                        <hb-button class="mt-4" size="lg" block="true" x-on:click="next()" data-testid="build-next">Tiếp</hb-button>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </section>
+
+    @* ───────── Kết thúc ───────── *@
+    <section x-show="phase === 'done'" x-cloak class="mt-6 rounded-2xl border border-border bg-surface p-6 text-center" data-testid="build-done">
+        <p class="text-2xl font-bold">Xong lượt!</p>
+        <p class="mt-2 text-ink-muted">Đúng ngay lần đầu: <strong class="text-ink" data-testid="build-score"><span x-text="correctFirst"></span>/<span x-text="total"></span></strong> câu</p>
+        <template x-if="missed.length > 0">
+            <div class="mt-4 text-left">
+                <p class="text-sm font-semibold">Từ cần ôn thêm:</p>
+                <ul class="mt-2 divide-y divide-border">
+                    <template x-for="item in missed" x-bind:key="item.expected + item.vi">
+                        <li class="flex gap-3 py-2"><span lang="ko" class="font-ko font-semibold" x-text="item.expected"></span><span class="text-ink-muted" x-text="item.vi"></span></li>
+                    </template>
+                </ul>
+            </div>
+        </template>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <hb-button variant="secondary" x-on:click="load()" data-testid="build-again">Chơi lượt mới</hb-button>
+            <hb-button variant="outline" href="@topicHref">Về chủ đề</hb-button>
+        </div>
+    </section>
+</div>

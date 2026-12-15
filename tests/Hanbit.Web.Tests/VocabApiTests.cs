@@ -99,4 +99,46 @@ public class VocabApiTests(WebApplicationFactory<Program> factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
+
+    [Fact]
+    public async Task Build_ReturnsPuzzlesWithBlocksAndSlots()
+    {
+        using var client = factory.CreateClient();
+
+        var body = await client.GetFromJsonAsync<BuildResponse>("/api/vocab/do-uong/build?seed=1", TestJson.Options);
+
+        body.ShouldNotBeNull();
+        body.Puzzles.Count.ShouldBe(4);
+        var water = body.Puzzles.Single(p => p.Id == "t06-01");
+        water.Mode.ShouldBe("jamo");
+        water.Vi.ShouldBe("Nước");
+        water.Blocks.ShouldContain("ㅁ");
+        water.SlotGroups.ShouldBe([3]);
+        body.Puzzles.Single(p => p.Id == "t06-02").Mode.ShouldBe("syllable");
+    }
+
+    [Fact]
+    public async Task Build_UnknownTopic_Returns404()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/vocab/khong-co/build");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Theory]
+    [InlineData("do-uong", "t06-01", "ㅁㅜㄹ", true, "물", "mul", null)]
+    [InlineData("dong-tu-khac", "t16-25", "걸다", false, "걷다", "geotda", "Chia: 걸어요.")]
+    [InlineData("vi-tri-chi-dinh", "t08-04", "ㅁㅣㅌ", true, "밑 / 아래", "mit", null)]
+    public async Task Check_Build_RevealsExpectedAnswer(string topic, string wordId, string answer, bool correct, string expected, string romanization, string? note)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync("/api/vocab/check", new VocabCheckRequest(topic, wordId, "build", answer));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<VocabCheckResponse>(TestJson.Options);
+        body.ShouldBe(new VocabCheckResponse(correct, expected, romanization, note));
+    }
 }

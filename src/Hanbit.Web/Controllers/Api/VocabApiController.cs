@@ -1,5 +1,8 @@
+using System.Text.Json.Serialization;
+
 using Hanbit.Application.Abstractions;
 using Hanbit.Domain.Content;
+using Hanbit.Domain.Hangul;
 using Hanbit.Domain.Vocab;
 
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +19,9 @@ public sealed class VocabApiController(IContentRepository contentRepository) : C
 {
     /// <summary>Kiểu câu trả lời: chọn nghĩa tiếng Việt cho từ (ghép cặp).</summary>
     public const string MeaningKind = "meaning";
+
+    /// <summary>Kiểu câu trả lời: các khối xếp liền nhau (xếp chữ).</summary>
+    public const string BuildKind = "build";
 
     /// <summary>
     /// Ghép cặp: <c>GET /api/vocab/{topic}/match?seed=</c> → các màn (cột từ + cột nghĩa trộn riêng). Chủ đề không có → 404.
@@ -38,6 +44,33 @@ public sealed class VocabApiController(IContentRepository contentRepository) : C
             boards.Select(b => new MatchBoardDto(
                 b.Words.Select(w => new MatchWordDto(w.Id, w.Ko, w.Primary)).ToList(),
                 b.Meanings)).ToList());
+    }
+
+    /// <summary>
+    /// Xếp chữ: <c>GET /api/vocab/{topic}/build?seed=</c> → tối đa 10 câu (nghĩa, chữ đọc, khối đã trộn + khối gây nhiễu,
+    /// số ô theo cụm). Chủ đề không có → 404.
+    /// </summary>
+    [HttpGet("{topic}/build")]
+    [ProducesResponseType<BuildResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<BuildResponse>> Build(string topic, [FromQuery] int? seed, CancellationToken cancellationToken)
+    {
+        var model = await contentRepository.GetVocabTopicAsync(topic, cancellationToken);
+        if (model is null)
+        {
+            return NotFound();
+        }
+
+        var puzzles = BuildGame.CreateRound(model, seed ?? Random.Shared.Next());
+        return new BuildResponse(model.Slug, puzzles
+            .Select(p => new BuildPuzzleDto(
+                p.Word.Id,
+                p.Word.Vi,
+                p.Word.Primary,
+                p.Mode == BuildMode.Syllable ? "syllable" : "jamo",
+                p.Blocks,
+                p.SlotGroups))
+            .ToList());
     }
 
     /// <summary>
@@ -67,9 +100,18 @@ public sealed class VocabApiController(IContentRepository contentRepository) : C
             return new VocabCheckResponse(MatchGame.IsMatch(word, request.Answer));
         }
 
+        if (request.Kind == BuildKind)
+        {
+            return Reveal(BuildGame.IsCorrect(word, request.Answer), word);
+        }
+
         ModelState.AddModelError(nameof(request.Kind), $"Kiểu câu trả lời '{request.Kind}' không hợp lệ.");
         return ValidationProblem(ModelState);
     }
+
+    /// <summary>Kết quả kèm đáp án chuẩn (trò xếp chữ / viết: người chơi đã nghe từ, xem lại để học).</summary>
+    private static VocabCheckResponse Reveal(bool correct, TopicWord word) =>
+        new(correct, word.Ko, RomanizationService.Romanize(word.Primary), word.Note);
 
     private async Task<TopicWord?> FindWordAsync(string? topic, string? wordId, CancellationToken cancellationToken)
     {
@@ -90,10 +132,22 @@ public sealed record MatchBoardDto(IReadOnlyList<MatchWordDto> Words, IReadOnlyL
 
 public sealed record MatchResponse(string Topic, int PenaltySeconds, IReadOnlyList<MatchBoardDto> Boards);
 
-/// <param name="Kind"><c>meaning</c> (ghép cặp).</param>
+/// <param name="Kind"><c>meaning</c> (ghép cặp) · <c>build</c> (xếp chữ).</param>
 public sealed record VocabCheckRequest(string? Topic, string? WordId, string? Kind, string? Answer)
 {
     public const int MaxAnswerLength = 200;
 }
 
-public sealed record VocabCheckResponse(bool Correct);
+/// <param name="Expected">Đáp án chuẩn (chỉ trả với xếp chữ / viết).</param>
+public sealed record VocabCheckResponse(
+    bool Correct,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Expected = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Romanization = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Note = null);
+
+/// <param name="Vi">Nghĩa (câu hỏi).</param>
+/// <param name="Speak">Chữ được đọc.</param>
+/// <param name="Mode"><c>syllable</c> | <c>jamo</c>.</param>
+public sealed record BuildPuzzleDto(string Id, string Vi, string Speak, string Mode, IReadOnlyList<string> Blocks, IReadOnlyList<int> SlotGroups);
+
+public sealed record BuildResponse(string Topic, IReadOnlyList<BuildPuzzleDto> Puzzles);

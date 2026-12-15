@@ -27,7 +27,7 @@ public static class MatchGame
     {
         ArgumentNullException.ThrowIfNull(topic);
         var random = new Random(seed);
-        var pool = Shuffle(topic.Words, random);
+        var pool = Shuffler.Shuffle(topic.Words, random);
         var total = Math.Min(pool.Count, MaxPairsPerBoard * MaxBoards);
         var boardCount = total <= MaxPairsPerBoard ? 1 : MaxBoards;
         var sizes = Enumerable.Range(0, boardCount)
@@ -43,7 +43,7 @@ public static class MatchGame
                 break;
             }
 
-            boards.Add(new MatchBoard(words, Shuffle(words.Select(w => w.Vi).ToList(), random)));
+            boards.Add(new MatchBoard(words, Shuffler.Shuffle(words.Select(w => w.Vi).ToList(), random)));
         }
 
         return boards;
@@ -80,15 +80,4 @@ public static class MatchGame
         return picked;
     }
 
-    private static List<T> Shuffle<T>(IEnumerable<T> items, Random random)
-    {
-        var list = items.ToList();
-        for (var i = list.Count - 1; i > 0; i--)
-        {
-            var j = random.Next(i + 1);
-            (list[i], list[j]) = (list[j], list[i]);
-        }
-
-        return list;
-    }
 }
