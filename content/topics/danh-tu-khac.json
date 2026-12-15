@@ -1,0 +1,16 @@
+{
+  "slug": "danh-tu-khac",
+  "order": 19,
+  "title_vi": "Danh từ khác",
+  "title_ko": "기타 명사",
+  "words": [
+    { "id": "t19-01", "ko": "한국어", "vi": "Tiếng Hàn", "lessons": [3], "extra": true },
+    { "id": "t19-02", "ko": "영화", "vi": "Phim", "lessons": [3], "extra": true },
+    { "id": "t19-03", "ko": "음악", "vi": "Âm nhạc", "lessons": [3], "extra": true },
+    { "id": "t19-04", "ko": "차", "vi": "Xe ô tô", "lessons": [4], "extra": true },
+    { "id": "t19-05", "ko": "고양이", "vi": "Mèo", "lessons": [6], "extra": true },
+    { "id": "t19-06", "ko": "꽃", "vi": "Hoa", "lessons": [7], "extra": true },
+    { "id": "t19-07", "ko": "문제", "vi": "Vấn đề, câu hỏi", "lessons": [7], "extra": true },
+    { "id": "t19-08", "ko": "키", "vi": "Chiều cao", "lessons": [7], "extra": true }
+  ]
+}

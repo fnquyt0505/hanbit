@@ -25,6 +25,7 @@ public sealed partial class ContentValidationService
     private static readonly GrammarPointValidator GrammarPointValidator = new();
     private static readonly CourseValidator CourseValidator = new();
     private static readonly LessonValidator LessonValidator = new();
+    private static readonly VocabTopicValidator VocabTopicValidator = new();
 
     [GeneratedRegex("[A-Za-z][A-Za-z0-9]*")]
     private static partial Regex IdentifierRegex();
@@ -137,9 +138,20 @@ public sealed partial class ContentValidationService
 
                 break;
 
+            case [ContentPaths.TopicsDirectory, var topicFile]:
+                var topic = await LoadAsync<VocabTopic>(context, file, cancellationToken);
+                if (topic is not null)
+                {
+                    AddIssues(context, file, pathPrefix: null, VocabTopicValidator.Validate(topic));
+                    ReportDuplicates(context, file, topic.Words.Select(w => w.Id), "id");
+                    context.Topics.Add((Path.GetFileNameWithoutExtension(topicFile), file, topic));
+                }
+
+                break;
+
             default:
                 context.Add(context.Display(file), null,
-                    "file không thuộc cấu trúc content/ (hangul.json, vocab/, grammar/, courses/{khóa}/course.json, courses/{khóa}/lessons/) — xem ARCHITECTURE §3.");
+                    "file không thuộc cấu trúc content/ (hangul.json, vocab/, grammar/, courses/{khóa}/course.json, courses/{khóa}/lessons/, topics/) — xem ARCHITECTURE §3.");
                 break;
         }
     }
@@ -265,6 +277,8 @@ public sealed partial class ContentValidationService
             }
         }
 
+        CheckTopics(context);
+
         foreach (var (courseDir, (file, course)) in context.Courses)
         {
             var display = context.Display(file);
@@ -299,6 +313,31 @@ public sealed partial class ContentValidationService
             {
                 context.Add(display, "lessons", $"bài học '{orphan}' có file nhưng chưa có trong mục lục khóa học.");
             }
+        }
+    }
+
+    /// <summary>Chủ đề từ vựng: slug trùng tên file, slug/order/id từ không trùng giữa các chủ đề.</summary>
+    private static void CheckTopics(ValidationContext context)
+    {
+        foreach (var (fileSlug, file, topic) in context.Topics)
+        {
+            if (topic.Slug != fileSlug)
+            {
+                context.Add(context.Display(file), "slug", $"'{topic.Slug}' phải trùng tên file '{fileSlug}'.");
+            }
+        }
+
+        foreach (var duplicate in context.Topics.GroupBy(t => t.Topic.Order).Where(g => g.Count() > 1))
+        {
+            var where = string.Join(", ", duplicate.Select(d => context.Display(d.File)));
+            context.Add(context.Display(duplicate.First().File), "order", $"order {duplicate.Key} bị trùng ({where}).");
+        }
+
+        var wordIds = context.Topics.SelectMany(t => t.Topic.Words.Select(w => (t.File, w.Id)));
+        foreach (var duplicate in wordIds.GroupBy(w => w.Id, StringComparer.Ordinal).Where(g => g.Select(d => d.File).Distinct().Count() > 1))
+        {
+            var where = string.Join(", ", duplicate.Select(d => context.Display(d.File)).Distinct());
+            context.Add(context.Display(duplicate.First().File), null, $"id từ '{duplicate.Key}' bị trùng giữa các chủ đề ({where}).");
         }
     }
 
@@ -338,6 +377,8 @@ public sealed partial class ContentValidationService
         public Dictionary<string, (string File, Course Course)> Courses { get; } = new(StringComparer.Ordinal);
 
         public List<(string CourseDir, string FileSlug, string File, Lesson Lesson)> Lessons { get; } = [];
+
+        public List<(string FileSlug, string File, VocabTopic Topic)> Topics { get; } = [];
 
         public string Display(string relativeFile) => $"{_rootName}/{relativeFile}";
 

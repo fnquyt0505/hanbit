@@ -1,0 +1,36 @@
+@model IReadOnlyList<Hanbit.Web.Models.Vocab.TopicCardViewModel>
+@{
+    ViewData["Title"] = "Từ vựng theo chủ đề";
+    ViewData["Description"] = "Ôn từ vựng tiếng Hàn theo chủ đề bằng trò chơi: flashcard, ghép cặp, nghe và xếp chữ, viết tiếng Hàn.";
+}
+
+<div class="mx-auto max-w-4xl px-4 py-8 sm:py-12">
+    <h1 class="text-3xl font-bold">Từ vựng theo chủ đề</h1>
+    <p class="mt-2 max-w-prose text-ink-muted">
+        Chọn một chủ đề để xem danh sách từ và ôn bằng 4 trò chơi: lật flashcard, ghép cặp tính giờ, nghe và xếp chữ, viết tiếng Hàn.
+    </p>
+
+    @if (Model.Count == 0)
+    {
+        <p class="mt-6 text-ink-muted">Chưa có chủ đề nào.</p>
+    }
+    else
+    {
+        <ul class="mt-6 grid gap-4 sm:grid-cols-2" data-testid="topic-index">
+            @foreach (var topic in Model)
+            {
+                <li>
+                    <a href="/tu-vung/@topic.Slug" data-topic="@topic.Slug"
+                       class="flex h-full items-start gap-4 rounded-xl border border-border bg-surface p-5 hover:border-secondary">
+                        <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-bg text-sm font-bold text-ink-muted" aria-hidden="true">@topic.Order</span>
+                        <span class="min-w-0">
+                            <span class="block text-lg font-semibold">@topic.TitleVi</span>
+                            <span lang="ko" class="font-ko block text-ink-muted">@topic.TitleKo</span>
+                            <span class="mt-1 block text-sm text-ink-muted">@topic.WordCount từ</span>
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</div>

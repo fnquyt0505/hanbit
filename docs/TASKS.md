@@ -101,6 +101,16 @@
 - [ ] **T11.3** Bài 5 (주말에 친구를 만났어요) + Bài 6 (얼마예요?).
 - [ ] **T11.4** Bài 7 (날씨가 어떻습니까?) + Bài 8 (영화 볼까요?).
 
+## Giai đoạn 12 — Ôn từ vựng theo chủ đề bằng trò chơi
+
+> Chốt 2026-12-15: người dùng gửi file từ vựng **tự soạn** (bài 2–8, 20 chủ đề, 392 mục — không cần ghi nguồn; nghĩa do người dùng viết = đã duyệt) → `content/topics/{slug}.json`, trang `/tu-vung`. Mỗi chủ đề 4 trò, xếp theo độ khó tăng dần: **Flashcard** → **Ghép cặp tính giờ** → **Nghe và xếp chữ** → **Viết tiếng Hàn**. Chưa làm bàn phím Hangul trên màn hình. Chấm điểm/sinh lượt chơi ở server (Domain + API) như bài tập; tiến độ trò chơi tách riêng khỏi SRS "Ôn tập".
+
+- [x] **T12.1** Dữ liệu 20 chủ đề + validator + repository; trang `/tu-vung` (danh sách chủ đề), `/tu-vung/{slug}` (danh sách từ có nghe + 4 trò); mục "Từ vựng" trên thanh điều hướng; **trò 1 Flashcard** (lật thẻ, đảo chiều, trộn, "Chưa nhớ" quay lại cuối, ôn lại thẻ chưa nhớ, phím tắt).
+- [ ] **T12.2** Trò 2 **Ghép cặp tính giờ**: Domain sinh màn (≤ 5 cặp, không để 2 từ cùng chữ Hàn trong 1 màn) + chấm cặp qua API (không gửi đáp án xuống); 2 màn/lượt, sai +3 giây, kỷ lục thời gian.
+- [ ] **T12.3** Trò 3 **Nghe và xếp chữ**: Domain tách âm tiết + khối gây nhiễu (từ 1 âm tiết → xếp phụ âm/nguyên âm), chấm qua API.
+- [ ] **T12.4** Trò 4 **Viết tiếng Hàn**: chấm qua API (bỏ qua khoảng trắng/dấu câu, nhiều đáp án), so từng phụ âm/nguyên âm để chỉ chỗ sai, gợi ý âm tiết đầu (trừ điểm), câu sai hỏi lại cuối lượt.
+- [ ] **T12.5** Sao 1–3 cho mỗi trò + kỷ lục ghép cặp: tính ở Domain, lưu trong `LearnerProgress` (tăng `SchemaVersion` + migrate + gộp/đồng bộ), hiện trên thẻ chủ đề và trang chủ đề.
+
 ## Backlog
 
 - Tra từ Hàn–Việt · Khóa 중급 · Luyện dạng đề TOPIK (tự soạn) · MP3 tạo trước (Azure AI Speech) · Admin duyệt nội dung · AI giải thích lỗi.

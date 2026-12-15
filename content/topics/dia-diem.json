@@ -1,0 +1,29 @@
+{
+  "slug": "dia-diem",
+  "order": 7,
+  "title_vi": "Địa điểm",
+  "title_ko": "장소",
+  "words": [
+    { "id": "t07-01", "ko": "공원", "vi": "Công viên", "lessons": [3] },
+    { "id": "t07-02", "ko": "극장", "vi": "Nhà hát, rạp chiếu phim", "lessons": [3] },
+    { "id": "t07-03", "ko": "도서관", "vi": "Thư viện", "lessons": [3] },
+    { "id": "t07-04", "ko": "백화점", "vi": "Trung tâm thương mại", "lessons": [3] },
+    { "id": "t07-05", "ko": "시장", "vi": "Chợ", "lessons": [3] },
+    { "id": "t07-06", "ko": "식당", "vi": "Nhà hàng", "lessons": [3] },
+    { "id": "t07-07", "ko": "집", "vi": "Nhà", "lessons": [3] },
+    { "id": "t07-08", "ko": "커피숍", "vi": "Quán cà phê", "lessons": [3] },
+    { "id": "t07-09", "ko": "학교", "vi": "Trường học", "lessons": [3] },
+    { "id": "t07-10", "ko": "회사", "vi": "Công ty", "lessons": [3] },
+    { "id": "t07-11", "ko": "공항", "vi": "Sân bay", "lessons": [4] },
+    { "id": "t07-12", "ko": "병원", "vi": "Bệnh viện", "lessons": [4] },
+    { "id": "t07-13", "ko": "은행", "vi": "Ngân hàng", "lessons": [4] },
+    { "id": "t07-14", "ko": "우체국", "vi": "Bưu điện", "lessons": [4] },
+    { "id": "t07-15", "ko": "대사관", "vi": "Đại sứ quán", "lessons": [4] },
+    { "id": "t07-16", "ko": "가게", "vi": "Cửa hàng", "lessons": [4] },
+    { "id": "t07-17", "ko": "미용실", "vi": "Tiệm làm tóc", "lessons": [4] },
+    { "id": "t07-18", "ko": "약국", "vi": "Hiệu thuốc", "lessons": [4] },
+    { "id": "t07-19", "ko": "찻집", "vi": "Tiệm trà", "lessons": [4] },
+    { "id": "t07-20", "ko": "교실", "vi": "Lớp học", "lessons": [4], "extra": true },
+    { "id": "t07-21", "ko": "한국", "vi": "Hàn Quốc", "lessons": [4], "extra": true }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "trang-tu",
+  "order": 18,
+  "title_vi": "Trạng từ",
+  "title_ko": "부사",
+  "words": [
+    { "id": "t18-01", "ko": "같이", "vi": "Cùng, cùng nhau", "lessons": [2, 8], "extra": true },
+    { "id": "t18-02", "ko": "안", "vi": "Không (+ động từ)", "lessons": [3], "extra": true },
+    { "id": "t18-03", "ko": "일찍", "vi": "Sớm", "lessons": [5], "extra": true },
+    { "id": "t18-04", "ko": "너무", "vi": "Quá", "lessons": [7], "extra": true },
+    { "id": "t18-05", "ko": "정말", "vi": "Thật sự", "lessons": [7], "extra": true },
+    { "id": "t18-06", "ko": "아주", "vi": "Rất", "lessons": [7], "extra": true },
+    { "id": "t18-07", "ko": "조금", "vi": "Một chút", "lessons": [7], "extra": true },
+    { "id": "t18-08", "ko": "가장 / 제일", "vi": "Nhất", "lessons": [7], "answers": ["가장", "제일"], "extra": true },
+    { "id": "t18-09", "ko": "생각보다", "vi": "Hơn mình nghĩ", "lessons": [7], "extra": true },
+    { "id": "t18-10", "ko": "열심히", "vi": "Chăm chỉ", "lessons": [8], "extra": true }
+  ]
+}

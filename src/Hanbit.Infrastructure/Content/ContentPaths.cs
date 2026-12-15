@@ -12,6 +12,7 @@ public static partial class ContentPaths
     public const string CoursesDirectory = "courses";
     public const string CourseFile = "course.json";
     public const string LessonsDirectory = "lessons";
+    public const string TopicsDirectory = "topics";
 
     /// <summary>Slug hợp lệ: chữ thường a–z, số, '-' (không có '/', '.', '..' → chặn path traversal).</summary>
     public static bool IsValidSlug(string? slug) => slug is not null && SlugRegex().IsMatch(slug);

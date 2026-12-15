@@ -1,0 +1,17 @@
+{
+  "slug": "phong-noi-that",
+  "order": 2,
+  "title_vi": "Phòng, nội thất và đồ điện",
+  "title_ko": "방 · 가구 · 가전제품",
+  "words": [
+    { "id": "t02-01", "ko": "방", "vi": "Phòng", "lessons": [2] },
+    { "id": "t02-02", "ko": "창문", "vi": "Cửa sổ", "lessons": [2] },
+    { "id": "t02-03", "ko": "책상", "vi": "Cái bàn", "lessons": [2] },
+    { "id": "t02-04", "ko": "의자", "vi": "Cái ghế", "lessons": [2] },
+    { "id": "t02-05", "ko": "침대", "vi": "Giường", "lessons": [2] },
+    { "id": "t02-06", "ko": "컴퓨터", "vi": "Máy tính", "lessons": [2] },
+    { "id": "t02-07", "ko": "냉장고", "vi": "Tủ lạnh", "lessons": [2] },
+    { "id": "t02-08", "ko": "텔레비전", "vi": "Tivi", "lessons": [2] },
+    { "id": "t02-09", "ko": "에어컨", "vi": "Điều hòa", "lessons": [2] }
+  ]
+}

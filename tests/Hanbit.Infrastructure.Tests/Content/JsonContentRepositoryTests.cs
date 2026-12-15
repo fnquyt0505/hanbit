@@ -157,4 +157,45 @@ public sealed class JsonContentRepositoryTests : IDisposable
 
         (await repository.GetCourseAsync("beginner", CancellationToken.None)).ShouldNotBeNull().Title.ShouldBe("Sơ cấp 1");
     }
+
+    private static string Topic(string slug, int order) => $$"""
+        { "slug": "{{slug}}", "order": {{order}}, "title_vi": "Chủ đề {{order}}", "title_ko": "주제",
+          "words": [
+            { "id": "{{slug}}-1", "ko": "밑 / 아래", "vi": "dưới", "lessons": [4], "answers": ["밑", "아래"] },
+            { "id": "{{slug}}-2", "ko": "물", "vi": "nước", "lessons": [2] }
+          ] }
+        """;
+
+    [Fact]
+    public async Task GetVocabTopicsAsync_SortsByOrder_NotFileName()
+    {
+        _content.Write("topics/a-hai.json", Topic("a-hai", 2));
+        _content.Write("topics/b-mot.json", Topic("b-mot", 1));
+
+        var topics = await CreateRepository().GetVocabTopicsAsync(CancellationToken.None);
+
+        topics.Select(t => t.Slug).ShouldBe(["b-mot", "a-hai"]);
+        topics[0].Words[0].AcceptedAnswers.ShouldBe(["밑", "아래"]);
+        topics[0].Words[0].Primary.ShouldBe("밑");
+        topics[0].Words[1].AcceptedAnswers.ShouldBe(["물"]);
+    }
+
+    [Theory]
+    [InlineData("b-mot", true)]
+    [InlineData("khong-co", false)]
+    [InlineData("../courses", false)]
+    public async Task GetVocabTopicAsync_FindsBySlug_OrNull(string slug, bool found)
+    {
+        _content.Write("topics/b-mot.json", Topic("b-mot", 1));
+
+        var topic = await CreateRepository().GetVocabTopicAsync(slug, CancellationToken.None);
+
+        (topic is not null).ShouldBe(found);
+    }
+
+    [Fact]
+    public async Task GetVocabTopicsAsync_NoTopicsFolder_ReturnsEmpty()
+    {
+        (await CreateRepository().GetVocabTopicsAsync(CancellationToken.None)).ShouldBeEmpty();
+    }
 }

@@ -8,6 +8,7 @@ public enum NavIcon
     Dashboard,
     Hangul,
     Learn,
+    Vocab,
     Review,
     Profile,
 }
@@ -29,6 +30,7 @@ public static class MainNavigation
         new("Tổng quan", "/dashboard", "/dashboard", NavIcon.Dashboard),
         new("Hangul", "/hangul", "/hangul", NavIcon.Hangul),
         new("Bài học", "/learn", "/learn", NavIcon.Learn),
+        new("Từ vựng", "/tu-vung", "/tu-vung", NavIcon.Vocab),
         new("Ôn tập", "/review", "/review", NavIcon.Review),
         new("Hồ sơ", "/profile", "/profile", NavIcon.Profile),
     ];

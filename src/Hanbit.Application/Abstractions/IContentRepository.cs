@@ -25,4 +25,10 @@ public interface IContentRepository
 
     /// <summary>Ngữ pháp theo id, giữ thứ tự <paramref name="ids"/>; id không tồn tại bị bỏ qua.</summary>
     Task<IReadOnlyList<GrammarPoint>> GetGrammarAsync(IEnumerable<string> ids, CancellationToken cancellationToken);
+
+    /// <summary>Tất cả chủ đề từ vựng (content/topics/), sắp theo <see cref="VocabTopic.Order"/>.</summary>
+    Task<IReadOnlyList<VocabTopic>> GetVocabTopicsAsync(CancellationToken cancellationToken);
+
+    /// <summary>Chủ đề theo slug; null nếu không tồn tại hoặc slug không hợp lệ.</summary>
+    Task<VocabTopic?> GetVocabTopicAsync(string slug, CancellationToken cancellationToken);
 }

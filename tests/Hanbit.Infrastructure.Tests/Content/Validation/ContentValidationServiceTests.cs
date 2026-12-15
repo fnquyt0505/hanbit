@@ -259,4 +259,66 @@ public sealed class ContentValidationServiceTests : IDisposable
 
         result.IsValid.ShouldBeFalse();
     }
+
+    private static string Topic(string slug, int order, string firstId = "t1-1", string secondVi = "lửa") => $$"""
+        { "slug": "{{slug}}", "order": {{order}}, "title_vi": "Chủ đề", "title_ko": "주제",
+          "words": [
+            { "id": "{{firstId}}", "ko": "물", "vi": "nước", "lessons": [2] },
+            { "id": "{{slug}}-2", "ko": "불", "vi": "{{secondVi}}", "lessons": [2], "extra": true },
+            { "id": "{{slug}}-3", "ko": "밑 / 아래", "vi": "dưới", "lessons": [4], "answers": ["밑", "아래"] },
+            { "id": "{{slug}}-4", "ko": "이 + N", "vi": "… này", "lessons": [8], "answers": ["이"], "note": "Đứng trước danh từ." }
+          ] }
+        """;
+
+    [Fact]
+    public async Task ValidateAsync_ValidTopic_HasNoIssues()
+    {
+        Write("topics/do-dung.json", Topic("do-dung", 1));
+
+        var result = await ValidateAsync();
+
+        result.Issues.ShouldBeEmpty(string.Join(Environment.NewLine, result.Issues));
+    }
+
+    [Fact]
+    public async Task ValidateAsync_TopicSlugDiffersFromFileName_ReportsSlug()
+    {
+        Write("topics/do-dung.json", Topic("mon-an", 1));
+
+        var result = await ValidateAsync();
+
+        result.Issues.ShouldContain(i => i.File == DisplayPath("topics/do-dung.json") && i.Path == "slug");
+    }
+
+    [Fact]
+    public async Task ValidateAsync_DuplicateViInTopic_ReportsTopic()
+    {
+        Write("topics/do-dung.json", Topic("do-dung", 1, secondVi: "nước"));
+
+        var result = await ValidateAsync();
+
+        result.Issues.ShouldContain(i => i.Message.Contains("nghĩa tiếng Việt bị trùng"));
+    }
+
+    [Fact]
+    public async Task ValidateAsync_DuplicateOrderAndWordIdAcrossTopics_ReportsBoth()
+    {
+        Write("topics/do-dung.json", Topic("do-dung", 1, firstId: "same-id"));
+        Write("topics/mon-an.json", Topic("mon-an", 1, firstId: "same-id"));
+
+        var result = await ValidateAsync();
+
+        result.Issues.ShouldContain(i => i.Path == "order" && i.Message.Contains("order 1 bị trùng"));
+        result.Issues.ShouldContain(i => i.Message.Contains("id từ 'same-id' bị trùng giữa các chủ đề"));
+    }
+
+    [Fact]
+    public async Task ValidateAsync_TopicAnswerWithoutHangul_ReportsAnswers()
+    {
+        Write("topics/do-dung.json", Topic("do-dung", 1).Replace("\"answers\": [\"이\"]", "\"answers\": [\"N\"]", StringComparison.Ordinal));
+
+        var result = await ValidateAsync();
+
+        result.Issues.ShouldContain(i => i.Path != null && i.Path.StartsWith("words[3].answers", StringComparison.Ordinal));
+    }
 }

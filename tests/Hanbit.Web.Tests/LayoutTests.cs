@@ -71,6 +71,7 @@ public class LayoutTests(WebApplicationFactory<Program> factory)
     [InlineData("/learn/beginner/chao-hoi", "/learn")]
     [InlineData("/HANGUL/consonants", "/hangul")]
     [InlineData("/review", "/review")]
+    [InlineData("/tu-vung/mon-an/flashcard", "/tu-vung")]
     public void MainNavigation_ActiveItem_MatchesPathPrefix(string path, string expectedHref)
     {
         MainNavigation.Items.Where(i => i.IsActive(new PathString(path)))

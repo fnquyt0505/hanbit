@@ -42,7 +42,8 @@ hanbit/
 │   ├── vocab/krdict-beginner.json         # sinh bởi ContentImporter — KHÔNG sửa tay
 │   ├── vocab-reviews.json                 # duyệt / sửa nghĩa tiếng Việt
 │   ├── grammar/beginner.json
-│   └── courses/beginner/course.json, lessons/*.json
+│   ├── courses/beginner/course.json, lessons/*.json
+│   └── topics/{slug}.json                 # từ vựng theo chủ đề (người dùng tự soạn) — trò chơi /tu-vung
 ├── data-raw/                              # file tải từ krdict (gitignored)
 ├── Hanbit.sln
 ├── Directory.Build.props

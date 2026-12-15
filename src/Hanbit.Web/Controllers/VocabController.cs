@@ -1,0 +1,35 @@
+using Hanbit.Application.Abstractions;
+using Hanbit.Web.Models.Vocab;
+
+using Microsoft.AspNetCore.Mvc;
+
+namespace Hanbit.Web.Controllers;
+
+/// <summary>Ôn từ vựng theo chủ đề bằng trò chơi: <c>/tu-vung</c>.</summary>
+[Route("tu-vung")]
+public sealed class VocabController(IContentRepository contentRepository) : Controller
+{
+    /// <summary>Danh sách chủ đề.</summary>
+    [HttpGet("")]
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    {
+        var topics = await contentRepository.GetVocabTopicsAsync(cancellationToken);
+        return View(topics.Select(TopicCardViewModel.From).ToList());
+    }
+
+    /// <summary>Một chủ đề: danh sách từ + các trò chơi. Không có → 404.</summary>
+    [HttpGet("{slug}")]
+    public async Task<IActionResult> Topic(string slug, CancellationToken cancellationToken)
+    {
+        var topic = await contentRepository.GetVocabTopicAsync(slug, cancellationToken);
+        return topic is null ? NotFound() : View(TopicPageViewModel.From(topic));
+    }
+
+    /// <summary>Trò 1 — Flashcard.</summary>
+    [HttpGet("{slug}/flashcard")]
+    public async Task<IActionResult> Flashcard(string slug, CancellationToken cancellationToken)
+    {
+        var topic = await contentRepository.GetVocabTopicAsync(slug, cancellationToken);
+        return topic is null ? NotFound() : View(FlashcardPageViewModel.From(topic));
+    }
+}

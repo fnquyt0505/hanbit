@@ -1,0 +1,30 @@
+{
+  "slug": "tinh-tu",
+  "order": 17,
+  "title_vi": "Tính từ",
+  "title_ko": "형용사",
+  "words": [
+    { "id": "t17-01", "ko": "쉽다", "vi": "Dễ", "lessons": [7] },
+    { "id": "t17-02", "ko": "어렵다", "vi": "Khó", "lessons": [7] },
+    { "id": "t17-03", "ko": "맵다", "vi": "Cay", "lessons": [7] },
+    { "id": "t17-04", "ko": "가볍다", "vi": "Nhẹ", "lessons": [7] },
+    { "id": "t17-05", "ko": "무겁다", "vi": "Nặng", "lessons": [7] },
+    { "id": "t17-06", "ko": "재미있다", "vi": "Thú vị", "lessons": [7] },
+    { "id": "t17-07", "ko": "재미없다", "vi": "Không thú vị", "lessons": [7] },
+    { "id": "t17-08", "ko": "좋다", "vi": "Tốt, đẹp", "lessons": [5, 7], "extra": true },
+    { "id": "t17-09", "ko": "맛있다", "vi": "Ngon", "lessons": [6], "extra": true },
+    { "id": "t17-10", "ko": "크다", "vi": "To, lớn", "lessons": [6], "extra": true },
+    { "id": "t17-11", "ko": "작다", "vi": "Nhỏ, thấp (chiều cao)", "lessons": [6, 7], "extra": true },
+    { "id": "t17-12", "ko": "넓다", "vi": "Rộng", "lessons": [8], "extra": true },
+    { "id": "t17-13", "ko": "좁다", "vi": "Hẹp", "lessons": [8], "extra": true },
+    { "id": "t17-14", "ko": "예쁘다", "vi": "Đẹp, xinh", "lessons": [6], "extra": true },
+    { "id": "t17-15", "ko": "아름답다", "vi": "Đẹp", "lessons": [6, 7], "extra": true },
+    { "id": "t17-16", "ko": "곱다", "vi": "Đẹp, thanh tú", "lessons": [6, 7], "extra": true },
+    { "id": "t17-17", "ko": "귀엽다", "vi": "Dễ thương", "lessons": [7], "extra": true },
+    { "id": "t17-18", "ko": "뜨겁다", "vi": "Nóng (khi chạm vào)", "lessons": [6], "extra": true },
+    { "id": "t17-19", "ko": "바쁘다", "vi": "Bận", "lessons": [6], "extra": true },
+    { "id": "t17-20", "ko": "피곤하다", "vi": "Mệt", "lessons": [7], "extra": true },
+    { "id": "t17-21", "ko": "비싸다", "vi": "Đắt", "lessons": [7], "extra": true },
+    { "id": "t17-22", "ko": "반갑다", "vi": "Vui (khi gặp ai)", "lessons": [6, 7], "extra": true }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "slug": "trang-phuc",
+  "order": 3,
+  "title_vi": "Trang phục",
+  "title_ko": "옷",
+  "words": [
+    { "id": "t03-01", "ko": "모자", "vi": "Cái mũ", "lessons": [2] },
+    { "id": "t03-02", "ko": "옷", "vi": "Quần áo", "lessons": [3, 6], "extra": true },
+    { "id": "t03-03", "ko": "바지", "vi": "Cái quần", "lessons": [6], "extra": true },
+    { "id": "t03-04", "ko": "운동화", "vi": "Giày thể thao", "lessons": [6], "extra": true },
+    { "id": "t03-05", "ko": "신발", "vi": "Giày dép", "lessons": [7], "extra": true }
+  ]
+}

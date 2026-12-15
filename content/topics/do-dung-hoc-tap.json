@@ -1,0 +1,31 @@
+{
+  "slug": "do-dung-hoc-tap",
+  "order": 1,
+  "title_vi": "Đồ dùng học tập và vật dụng cá nhân",
+  "title_ko": "학용품 · 소지품",
+  "words": [
+    { "id": "t01-01", "ko": "가방", "vi": "Balo, túi xách", "lessons": [2] },
+    { "id": "t01-02", "ko": "책", "vi": "Quyển sách", "lessons": [2] },
+    { "id": "t01-03", "ko": "공책", "vi": "Quyển vở", "lessons": [2] },
+    { "id": "t01-04", "ko": "볼펜", "vi": "Bút bi", "lessons": [2] },
+    { "id": "t01-05", "ko": "연필", "vi": "Bút chì", "lessons": [2] },
+    { "id": "t01-06", "ko": "지우개", "vi": "Cục tẩy", "lessons": [2] },
+    { "id": "t01-07", "ko": "자", "vi": "Thước", "lessons": [2] },
+    { "id": "t01-08", "ko": "필통", "vi": "Hộp bút", "lessons": [2] },
+    { "id": "t01-09", "ko": "사전", "vi": "Từ điển", "lessons": [2] },
+    { "id": "t01-10", "ko": "전자사전", "vi": "Từ điển điện tử", "lessons": [2] },
+    { "id": "t01-11", "ko": "신문", "vi": "Báo", "lessons": [2] },
+    { "id": "t01-12", "ko": "잡지", "vi": "Tạp chí", "lessons": [2] },
+    { "id": "t01-13", "ko": "지도", "vi": "Bản đồ", "lessons": [2] },
+    { "id": "t01-14", "ko": "동전", "vi": "Tiền xu", "lessons": [2] },
+    { "id": "t01-15", "ko": "돈", "vi": "Tiền", "lessons": [2], "extra": true },
+    { "id": "t01-16", "ko": "지갑", "vi": "Cái ví", "lessons": [2] },
+    { "id": "t01-17", "ko": "교통카드", "vi": "Thẻ giao thông", "lessons": [2] },
+    { "id": "t01-18", "ko": "휴대폰", "vi": "Điện thoại", "lessons": [2] },
+    { "id": "t01-19", "ko": "카메라", "vi": "Máy ảnh", "lessons": [2] },
+    { "id": "t01-20", "ko": "시계", "vi": "Đồng hồ", "lessons": [2] },
+    { "id": "t01-21", "ko": "안경", "vi": "Kính mắt", "lessons": [2] },
+    { "id": "t01-22", "ko": "우산", "vi": "Cái ô, dù", "lessons": [2] },
+    { "id": "t01-23", "ko": "휴지", "vi": "Khăn giấy, giấy lau", "lessons": [2] }
+  ]
+}
