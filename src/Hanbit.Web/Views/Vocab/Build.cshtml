@@ -98,6 +98,7 @@
     @* ───────── Kết thúc ───────── *@
     <section x-show="phase === 'done'" x-cloak class="mt-6 rounded-2xl border border-border bg-surface p-6 text-center" data-testid="build-done">
         <p class="text-2xl font-bold">Xong lượt!</p>
+        <partial name="_GameStars" />
         <p class="mt-2 text-ink-muted">Đúng ngay lần đầu: <strong class="text-ink" data-testid="build-score"><span x-text="correctFirst"></span>/<span x-text="total"></span></strong> câu</p>
         <template x-if="missed.length > 0">
             <div class="mt-4 text-left">

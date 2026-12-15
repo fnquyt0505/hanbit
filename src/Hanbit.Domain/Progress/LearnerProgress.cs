@@ -7,16 +7,26 @@ namespace Hanbit.Domain.Progress;
 /// <param name="Lessons">Key <c>"course/lesson"</c>.</param>
 /// <param name="Cards">Thẻ ôn tập, key = id mục (VD <c>kd-123</c>).</param>
 /// <param name="Activity">Hoạt động theo ngày (giờ Việt Nam), tối đa <see cref="ActivityHistoryDays"/> ngày gần nhất.</param>
+/// <param name="Games">
+/// Thành tích trò chơi ôn từ theo chủ đề (schema 2, T12.5), key <c>"{chủ đề}/{trò}"</c> — xem <see cref="GameKey"/>.
+/// Thiếu (dữ liệu schema 1) → rỗng.
+/// </param>
 public sealed record LearnerProgress(
     int SchemaVersion,
     DateTimeOffset CreatedAt,
     IReadOnlyDictionary<string, LessonRecord> Lessons,
     IReadOnlyDictionary<string, ReviewCard> Cards,
     IReadOnlyList<DailyActivity> Activity,
-    int TotalXp)
+    int TotalXp,
+    IReadOnlyDictionary<string, GameRecord>? Games = null)
 {
-    public const int CurrentSchemaVersion = 1;
+    /// <summary>Schema 2 (T12.5): thêm <see cref="Games"/>.</summary>
+    public const int CurrentSchemaVersion = 2;
     public const int ActivityHistoryDays = 365;
+
+    private static readonly IReadOnlyDictionary<string, GameRecord> NoGames = new Dictionary<string, GameRecord>(StringComparer.Ordinal);
+
+    public IReadOnlyDictionary<string, GameRecord> Games { get; init; } = Games ?? NoGames;
 
     public static LearnerProgress Empty(DateTimeOffset now) => new(
         CurrentSchemaVersion,
@@ -27,7 +37,16 @@ public sealed record LearnerProgress(
         0);
 
     public static string LessonKey(string course, string lesson) => $"{course}/{lesson}";
+
+    /// <summary>Key thành tích trò chơi, VD <c>"mon-an/match"</c>.</summary>
+    public static string GameKey(string topic, string game) => $"{topic}/{game}";
 }
+
+/// <summary>Thành tích tốt nhất của một trò chơi trong một chủ đề (T12.5).</summary>
+/// <param name="Stars">Số sao cao nhất (1–3).</param>
+/// <param name="BestTimeMs">Thời gian tốt nhất (ms, đã cộng giây phạt) — chỉ trò ghép cặp, trò khác null.</param>
+/// <param name="Plays">Số lượt đã chơi xong.</param>
+public sealed record GameRecord(int Stars, int? BestTimeMs, int Plays, DateTimeOffset LastPlayedAt);
 
 public enum LessonStatus
 {

@@ -90,6 +90,7 @@
     @* ───────── Kết thúc ───────── *@
     <section x-show="phase === 'done'" x-cloak class="mt-6 rounded-2xl border border-border bg-surface p-6 text-center" data-testid="write-done">
         <p class="text-2xl font-bold">Xong lượt!</p>
+        <partial name="_GameStars" />
         <p class="mt-2 text-ink-muted">
             Đúng ngay: <strong class="text-ink" data-testid="write-score"><span x-text="count('correct')"></span>/<span x-text="total"></span></strong>
             · Đúng nhờ gợi ý: <span x-text="count('hinted')"></span>

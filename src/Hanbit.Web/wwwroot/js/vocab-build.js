@@ -2,6 +2,7 @@
 // (kind = build). Câu sai được hỏi lại 1 lần ở cuối lượt; điểm tính theo lần trả lời đầu tiên.
 import { apiFetch } from './api.js';
 import { speak } from './speech.js';
+import { resultState } from './vocab-progress.js';
 
 /**
  * Chia các ô theo cụm (VD [2, 2] cho "비가 오다") kèm khối đã chọn ở từng ô.
@@ -20,6 +21,7 @@ export function slotRows(groups, pickedTexts) {
 
 document.addEventListener('alpine:init', () => {
   window.Alpine.data('vocabBuild', ({ topic }) => ({
+    ...resultState(),
     phase: 'loading', // loading | playing | done | error
     queue: [],
     total: 0,
@@ -35,6 +37,8 @@ document.addEventListener('alpine:init', () => {
       this.load();
     },
     async load() {
+      this.outcome = null;
+      this.saveFailed = false;
       this.phase = 'loading';
       try {
         const response = await apiFetch(`/api/vocab/${encodeURIComponent(topic)}/build`);
@@ -143,6 +147,7 @@ document.addEventListener('alpine:init', () => {
       if (this.queue.length === 0) {
         this.phase = 'done';
         this.announce = `Xong lượt: đúng ngay ${this.correctFirst}/${this.total} câu.`;
+        this.saveResult(topic, 'build', { correct: this.correctFirst, total: this.total });
       } else {
         this.say();
       }

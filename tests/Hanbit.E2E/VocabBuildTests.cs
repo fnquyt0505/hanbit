@@ -67,6 +67,7 @@ public class VocabBuildTests(WebServerFixture server)
 
         await Assertions.Expect(page.GetByTestId("build-done")).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByTestId("build-score")).ToHaveTextAsync("3/4");
+        await Assertions.Expect(page.GetByTestId("game-stars-value")).ToHaveTextAsync("★★☆"); // 3/4 = 75% → 2 sao (T12.5)
         (await page.GetByTestId("build-done").InnerTextAsync()).ShouldContain(first);
     }
 }

@@ -31,15 +31,16 @@ public sealed record TopicWordViewModel(string Id, string Ko, string Vi, string 
 }
 
 /// <summary>Một trò chơi ôn từ — thứ tự theo độ khó tăng dần.</summary>
+/// <param name="Key">Key thành tích (T12.5): <c>flashcard</c> · <c>match</c> · <c>build</c> · <c>write</c> — xem GameScoring.Key.</param>
 /// <param name="Available">Đã làm xong → hiện nút chơi; chưa → "Sắp có".</param>
-public sealed record VocabGame(string Slug, string Title, string Description, bool Available)
+public sealed record VocabGame(string Slug, string Key, string Title, string Description, bool Available)
 {
     public static IReadOnlyList<VocabGame> All { get; } =
     [
-        new("flashcard", "Flashcard", "Lật thẻ để ôn qua một lượt: tiếng Hàn ↔ nghĩa.", true),
-        new("ghep-cap", "Ghép cặp tính giờ", "Ghép từ tiếng Hàn với nghĩa càng nhanh càng tốt.", true),
-        new("xep-chu", "Nghe và xếp chữ", "Nghe từ, xếp các khối chữ thành từ đúng.", true),
-        new("viet", "Viết tiếng Hàn", "Đọc nghĩa, gõ lại từ bằng chữ Hàn.", true),
+        new("flashcard", "flashcard", "Flashcard", "Lật thẻ để ôn qua một lượt: tiếng Hàn ↔ nghĩa.", true),
+        new("ghep-cap", "match", "Ghép cặp tính giờ", "Ghép từ tiếng Hàn với nghĩa càng nhanh càng tốt.", true),
+        new("xep-chu", "build", "Nghe và xếp chữ", "Nghe từ, xếp các khối chữ thành từ đúng.", true),
+        new("viet", "write", "Viết tiếng Hàn", "Đọc nghĩa, gõ lại từ bằng chữ Hàn.", true),
     ];
 }
 

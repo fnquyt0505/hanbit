@@ -156,4 +156,44 @@ public class EfProgressStoreTests
             await setup.Database.EnsureDeletedAsync();
         }
     }
+
+    /// <summary>T12.5: bản lưu trước schema 2 (không có <c>games</c>) đọc ra thành schema 2, thành tích trò chơi rỗng.</summary>
+    [DatabaseFact]
+    public async Task Get_SchemaOneRow_ReadAsCurrentSchemaWithNoGames()
+    {
+        var connection = new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable(DatabaseFactAttribute.EnvironmentVariable))
+        {
+            Database = $"hanbit_store_{Guid.NewGuid():N}",
+        }.ConnectionString;
+        var options = new DbContextOptionsBuilder<HanbitDbContext>().UseNpgsql(connection).Options;
+        var clock = new Clock();
+
+        await using var db = new HanbitDbContext(options);
+        try
+        {
+            await db.Database.MigrateAsync();
+            db.Users.Add(new AppUser { Id = "u1", UserName = "google-u1", CreatedAt = clock.UtcNow });
+            db.LearnerProgress.Add(new LearnerProgressRecord
+            {
+                UserId = "u1",
+                SchemaVersion = 1,
+                Data = """{"schemaVersion":1,"createdAt":"2026-11-20T00:00:00Z","lessons":{},"cards":{},"activity":[],"totalXp":7}""",
+                CreatedAt = clock.UtcNow,
+                UpdatedAt = clock.UtcNow,
+            });
+            await db.SaveChangesAsync();
+            db.ChangeTracker.Clear();
+
+            var stored = await new EfProgressStore(db, clock).GetAsync("u1", default);
+
+            stored.ShouldNotBeNull();
+            stored.SchemaVersion.ShouldBe(LearnerProgress.CurrentSchemaVersion);
+            stored.TotalXp.ShouldBe(7);
+            stored.Games.ShouldBeEmpty();
+        }
+        finally
+        {
+            await db.Database.EnsureDeletedAsync();
+        }
+    }
 }

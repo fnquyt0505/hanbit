@@ -109,7 +109,7 @@
 - [x] **T12.2** Trò 2 **Ghép cặp tính giờ**: Domain sinh màn (≤ 5 cặp, không để 2 từ cùng chữ Hàn trong 1 màn) + chấm cặp qua API (không gửi đáp án xuống); 2 màn/lượt, sai +3 giây. *(Kỷ lục thời gian lưu ở T12.5.)*
 - [x] **T12.3** Trò 3 **Nghe và xếp chữ**: Domain tách âm tiết + khối gây nhiễu (từ 1 âm tiết → xếp phụ âm/nguyên âm), chấm qua API; câu sai hỏi lại 1 lần cuối lượt, điểm theo lần đầu.
 - [x] **T12.4** Trò 4 **Viết tiếng Hàn**: chấm qua API (bỏ qua khoảng trắng/dấu câu, nhiều đáp án), so từng phụ âm/nguyên âm để chỉ chỗ sai, gợi ý âm tiết đầu + số âm tiết (tính "đúng nhờ gợi ý"), câu sai hỏi lại cuối lượt.
-- [ ] **T12.5** Sao 1–3 cho mỗi trò + kỷ lục ghép cặp: tính ở Domain, lưu trong `LearnerProgress` (tăng `SchemaVersion` + migrate + gộp/đồng bộ), hiện trên thẻ chủ đề và trang chủ đề.
+- [x] **T12.5** Sao 1–3 cho mỗi trò + kỷ lục ghép cặp: tính ở Domain, lưu trong `LearnerProgress` (tăng `SchemaVersion` + migrate + gộp/đồng bộ), hiện trên thẻ chủ đề và trang chủ đề.
 
 ## Backlog
 

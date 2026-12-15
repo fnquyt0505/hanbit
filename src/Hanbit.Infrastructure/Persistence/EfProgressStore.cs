@@ -86,5 +86,12 @@ public sealed class EfProgressStore(HanbitDbContext db, IClock clock) : IProgres
         return next;
     }
 
-    private static LearnerProgress? Deserialize(string data) => JsonSerializer.Deserialize<LearnerProgress>(data, JsonOptions);
+    /// <summary>
+    /// Đọc bản đã lưu. Bản schema 1 (trước T12.5) chỉ thiếu <c>games</c> — đã thành rỗng khi đọc → coi như bản hiện tại.
+    /// </summary>
+    private static LearnerProgress? Deserialize(string data)
+    {
+        var progress = JsonSerializer.Deserialize<LearnerProgress>(data, JsonOptions);
+        return progress is { SchemaVersion: 1 } ? progress with { SchemaVersion = 2 } : progress;
+    }
 }

@@ -57,6 +57,7 @@ public class VocabWriteTests(WebServerFixture server)
         var done = page.GetByTestId("write-done");
         await Assertions.Expect(done).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByTestId("write-score")).ToHaveTextAsync("2/4");
+        await Assertions.Expect(page.GetByTestId("game-stars-value")).ToHaveTextAsync("★★☆"); // (2 + ½ gợi ý)/4 → 2 sao (T12.5)
         await Assertions.Expect(done).ToContainTextAsync("Đúng nhờ gợi ý: 1");
         await Assertions.Expect(done).ToContainTextAsync("Sai: 1");
     }

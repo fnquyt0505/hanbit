@@ -140,4 +140,42 @@ public class ProgressMergerTests
         twice.Cards.ShouldBe(once.Cards, ignoreOrder: true);
         twice.CreatedAt.ShouldBe(T0.AddDays(-3));
     }
+
+    [Fact]
+    public void Games_BestStarsShortestTimeMaxPlaysLatestDate()
+    {
+        var server = Progress() with
+        {
+            Games = new Dictionary<string, GameRecord>
+            {
+                ["mon-an/match"] = new(3, 30_000, 5, T0),
+                ["mon-an/write"] = new(1, null, 1, T0),
+            },
+        };
+        var local = Progress() with
+        {
+            Games = new Dictionary<string, GameRecord>
+            {
+                ["mon-an/match"] = new(2, 22_000, 3, T0.AddDays(1)),
+                ["do-uong/build"] = new(2, null, 1, T0),
+            },
+        };
+
+        var merged = ProgressMerger.Merge(server, local, baseXp: 0);
+
+        merged.Games.Count.ShouldBe(3);
+        merged.Games["mon-an/match"].ShouldBe(new GameRecord(3, 22_000, 5, T0.AddDays(1)));
+        merged.Games["mon-an/write"].ShouldBe(new GameRecord(1, null, 1, T0));
+        merged.Games["do-uong/build"].ShouldBe(new GameRecord(2, null, 1, T0));
+        merged.SchemaVersion.ShouldBe(LearnerProgress.CurrentSchemaVersion);
+    }
+
+    [Fact]
+    public void Games_OnlyOneSideHasTime_KeepsIt()
+    {
+        var server = Progress() with { Games = new Dictionary<string, GameRecord> { ["mon-an/match"] = new(1, null, 1, T0) } };
+        var local = Progress() with { Games = new Dictionary<string, GameRecord> { ["mon-an/match"] = new(1, 40_000, 1, T0) } };
+
+        ProgressMerger.Merge(server, local, baseXp: 0).Games["mon-an/match"].BestTimeMs.ShouldBe(40_000);
+    }
 }

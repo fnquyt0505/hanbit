@@ -2,6 +2,7 @@
 // (kind = write → đúng/sai + đáp án + chỗ sai), gợi ý qua GET /api/vocab/{topic}/hint/{id}. Câu sai hỏi lại 1 lần ở cuối.
 import { apiFetch } from './api.js';
 import { speak } from './speech.js';
+import { resultState } from './vocab-progress.js';
 
 /** Kết quả lần trả lời đầu của mỗi câu. */
 export const OUTCOME = Object.freeze({ correct: 'correct', hinted: 'hinted', wrong: 'wrong' });
@@ -16,6 +17,7 @@ export function outcomeOf(correct, hinted) {
 
 document.addEventListener('alpine:init', () => {
   window.Alpine.data('vocabWrite', ({ topic }) => ({
+    ...resultState(),
     phase: 'loading', // loading | playing | done | error
     queue: [],
     total: 0,
@@ -33,6 +35,8 @@ document.addEventListener('alpine:init', () => {
       this.load();
     },
     async load() {
+      this.outcome = null;
+      this.saveFailed = false;
       this.phase = 'loading';
       try {
         const response = await apiFetch(`/api/vocab/${encodeURIComponent(topic)}/write`);
@@ -149,6 +153,11 @@ document.addEventListener('alpine:init', () => {
       if (this.queue.length === 0) {
         this.phase = 'done';
         this.announce = `Xong lượt: đúng ngay ${this.count(OUTCOME.correct)}/${this.total} câu.`;
+        this.saveResult(topic, 'write', {
+          correct: this.count(OUTCOME.correct),
+          total: this.total,
+          hinted: this.count(OUTCOME.hinted),
+        });
       } else {
         this.focusInput();
       }

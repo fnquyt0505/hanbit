@@ -76,6 +76,7 @@
     @* ───────── Kết quả ───────── *@
     <section x-show="phase === 'done'" x-cloak class="mt-4 rounded-2xl border border-border bg-surface p-6 text-center" data-testid="match-done">
         <p class="text-2xl font-bold">Hoàn thành!</p>
+        <partial name="_GameStars" />
         <p class="mt-3 text-4xl font-bold tabular-nums" data-testid="match-total" x-text="totalText"></p>
         <p class="mt-2 text-ink-muted">
             Thời gian <span x-text="clock"></span>

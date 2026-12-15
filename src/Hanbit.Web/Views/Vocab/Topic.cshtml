@@ -5,6 +5,10 @@
     ViewData["Description"] = $"{topic.WordCount} từ vựng tiếng Hàn chủ đề {topic.TitleVi} ({topic.TitleKo}): nghe phát âm và ôn bằng trò chơi.";
 }
 
+@section Head {
+    <script type="module" src="~/js/vocab-progress.js" asp-append-version="true"></script>
+}
+
 <div class="mx-auto max-w-4xl px-4 py-8 sm:py-12" data-testid="topic-page" data-topic="@topic.Slug">
     <p class="text-sm text-ink-muted">
         <a href="/tu-vung" class="text-secondary underline underline-offset-2">Từ vựng</a> <span aria-hidden="true">/</span> Chủ đề @topic.Order
@@ -22,6 +26,11 @@
                     <p class="text-sm font-semibold text-ink-muted">Trò @(i + 1)</p>
                     <p class="text-lg font-semibold">@game.Title</p>
                     <p class="mt-1 flex-1 text-sm text-ink-muted">@game.Description</p>
+                    <div class="mt-3 flex flex-wrap items-baseline gap-x-3 text-sm" x-data="gameStars({ topic: '@topic.Slug', game: '@game.Key' })" data-testid="game-record">
+                        <span class="text-lg tracking-widest text-xp-ink" role="img" x-bind:aria-label="label" x-text="text" aria-label="Chưa chơi">☆☆☆</span>
+                        <span class="text-ink-muted" x-show="plays > 0" x-cloak x-text="`${plays} lượt`"></span>
+                        <span class="text-ink-muted" x-show="bestTime" x-cloak data-testid="game-best-time">Kỷ lục <span x-text="bestTime"></span></span>
+                    </div>
                     <div class="mt-4">
                         @if (game.Available)
                         {

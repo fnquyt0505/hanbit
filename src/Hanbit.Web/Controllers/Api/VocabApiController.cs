@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Hanbit.Application.Abstractions;
 using Hanbit.Domain.Content;
 using Hanbit.Domain.Hangul;
+using Hanbit.Domain.Progress;
 using Hanbit.Domain.Vocab;
 
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +16,7 @@ namespace Hanbit.Web.Controllers.Api;
 /// </summary>
 [ApiController]
 [Route("api/vocab")]
-public sealed class VocabApiController(IContentRepository contentRepository) : ControllerBase
+public sealed class VocabApiController(IContentRepository contentRepository, IClock clock) : ControllerBase
 {
     /// <summary>Kiểu câu trả lời: chọn nghĩa tiếng Việt cho từ (ghép cặp).</summary>
     public const string MeaningKind = "meaning";
@@ -146,6 +147,65 @@ public sealed class VocabApiController(IContentRepository contentRepository) : C
         return word is null ? NotFound() : WriteGame.Hint(word);
     }
 
+    /// <summary>
+    /// Kết thúc lượt chơi (T12.5): <c>{ topic, game, correct, total, hinted, mistakes, timeMs, previous }</c> → sao + thành tích
+    /// mới để trình duyệt lưu vào <c>games["{topic}/{game}"]</c>. Server không lưu gì. Flashcard chỉ tính lượt đủ mọi thẻ;
+    /// ghép cặp bắt buộc có <c>timeMs</c>. Dữ liệu không hợp lệ → 400.
+    /// </summary>
+    [HttpPost("result")]
+    [ProducesResponseType<VocabResultResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<VocabResultResponse>> Result(VocabResultRequest request, CancellationToken cancellationToken)
+    {
+        var model = request.Topic is null ? null : await contentRepository.GetVocabTopicAsync(request.Topic, cancellationToken);
+        if (model is null)
+        {
+            ModelState.AddModelError(nameof(request.Topic), "Không có chủ đề này.");
+            return ValidationProblem(ModelState);
+        }
+
+        if (!GameScoring.TryParse(request.Game, out var game))
+        {
+            ModelState.AddModelError(nameof(request.Game), "Trò chơi phải là flashcard, match, build hoặc write.");
+            return ValidationProblem(ModelState);
+        }
+
+        var words = model.Words.Count;
+        if (request.Total < 1 || request.Total > words || (game == VocabGameKind.Flashcard && request.Total != words))
+        {
+            ModelState.AddModelError(nameof(request.Total), "Số câu của lượt không khớp với chủ đề.");
+        }
+
+        if (request.Correct < 0 || request.Correct > request.Total
+            || request.Hinted < 0 || request.Hinted > request.Total - request.Correct
+            || request.Mistakes < 0 || request.Mistakes > VocabResultRequest.MaxMistakes)
+        {
+            ModelState.AddModelError(nameof(request.Correct), "Số câu đúng / gợi ý / lần sai không hợp lệ.");
+        }
+
+        if (game == VocabGameKind.Match && request.TimeMs is not (> 0 and <= GameScoring.MaxTimeMs))
+        {
+            ModelState.AddModelError(nameof(request.TimeMs), "Trò ghép cặp cần thời gian (1 ms – 60 phút).");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return ValidationProblem(ModelState);
+        }
+
+        var outcome = GameScoring.Score(
+            game,
+            new GameRun(request.Correct, request.Total, request.Hinted, request.Mistakes, request.TimeMs),
+            request.Previous,
+            clock.UtcNow);
+        return new VocabResultResponse(
+            LearnerProgress.GameKey(model.Slug, GameScoring.Key(game)),
+            outcome.Record,
+            outcome.Stars,
+            outcome.NewBestStars,
+            outcome.NewBestTime);
+    }
+
     /// <summary>Kết quả kèm đáp án chuẩn (trò xếp chữ / viết: người chơi đã trả lời, xem lại để học).</summary>
     private static VocabCheckResponse Reveal(bool correct, TopicWord word) =>
         new(correct, word.Ko, RomanizationService.Romanize(word.Primary), word.Note);
@@ -194,3 +254,22 @@ public sealed record BuildResponse(string Topic, IReadOnlyList<BuildPuzzleDto> P
 public sealed record WriteQuestionDto(string Id, string Vi);
 
 public sealed record WriteResponse(string Topic, IReadOnlyList<WriteQuestionDto> Questions);
+
+/// <param name="Game"><c>flashcard</c> · <c>match</c> · <c>build</c> · <c>write</c>.</param>
+/// <param name="Previous">Thành tích cũ trên thiết bị (<c>games["{topic}/{game}"]</c>), null = chưa chơi.</param>
+public sealed record VocabResultRequest(
+    string? Topic,
+    string? Game,
+    int Correct,
+    int Total,
+    int Hinted = 0,
+    int Mistakes = 0,
+    int? TimeMs = null,
+    GameRecord? Previous = null)
+{
+    public const int MaxMistakes = 10_000;
+}
+
+/// <param name="Key">Key để lưu thành tích, VD <c>mon-an/match</c>.</param>
+/// <param name="Stars">Sao của lượt này.</param>
+public sealed record VocabResultResponse(string Key, GameRecord Record, int Stars, bool NewBestStars, bool NewBestTime);

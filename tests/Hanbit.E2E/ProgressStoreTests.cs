@@ -51,6 +51,30 @@ public class ProgressStoreTests(WebServerFixture server)
         (await page.Locator("[data-lesson='nghe-nghiep']").GetAttributeAsync("data-state")).ShouldBe("locked");
     }
 
+    /// <summary>T12.5: dữ liệu schema 1 → migrate tại chỗ lên 2 (thêm games), giữ nguyên tiến độ, không sao lưu/báo lỗi.</summary>
+    [Fact]
+    public async Task SchemaOneData_MigratedInPlace_KeepsProgress()
+    {
+        var page = await server.NewPageAsync();
+        await page.GotoAsync($"{server.BaseUrl}/hangul");
+        await page.EvaluateAsync("""
+            () => localStorage.setItem('hanbit.progress.v1', JSON.stringify({
+              schemaVersion: 1, createdAt: '2026-11-20T00:00:00.000Z',
+              lessons: { 'beginner/chao-hoi': { status: 'completed', bestScore: 90, completedAt: '2026-11-21T00:00:00.000Z' } },
+              cards: {}, activity: [], totalXp: 33 }))
+            """);
+
+        await page.GotoAsync($"{server.BaseUrl}/learn/beginner");
+        await page.WaitForFunctionAsync("() => document.querySelector('[data-lesson=chao-hoi]').dataset.state === 'completed'");
+
+        var stored = await page.EvaluateAsync<string>("() => localStorage.getItem('hanbit.progress.v1')");
+        stored.ShouldContain("\"schemaVersion\":2");
+        stored.ShouldContain("\"games\":{}");
+        stored.ShouldContain("\"totalXp\":33");
+        (await page.EvaluateAsync<int>("() => Object.keys(localStorage).filter(k => k.startsWith('hanbit.progress.backup.')).length")).ShouldBe(0);
+        (await page.GetByTestId("toast").CountAsync()).ShouldBe(0);
+    }
+
     [Theory]
     [InlineData("{oops", "bị hỏng")]
     [InlineData("{\"schemaVersion\":99,\"lessons\":{}}", "phiên bản khác")]
@@ -69,7 +93,7 @@ public class ProgressStoreTests(WebServerFixture server)
 
         var stored = await StoredAsync(page);
         stored.ShouldNotBeNull();
-        stored.ShouldContain("\"schemaVersion\":1");
+        stored.ShouldContain("\"schemaVersion\":2");
         var backups = await page.EvaluateAsync<string[]>(
             "() => Object.keys(localStorage).filter(k => k.startsWith('hanbit.progress.backup.')).map(k => localStorage.getItem(k))");
         backups.ShouldBe([raw]);

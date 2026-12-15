@@ -223,4 +223,86 @@ public class VocabApiTests(WebApplicationFactory<Program> factory)
         body.Expected.ShouldBe("물");
         body.Hints.ShouldBe([]);
     }
+
+    // ── Kết quả lượt chơi (T12.5) ──
+
+    private async Task<HttpResponseMessage> PostResultAsync(object body)
+    {
+        using var client = factory.CreateClient();
+        return await client.PostAsJsonAsync("/api/vocab/result", body);
+    }
+
+    [Fact]
+    public async Task Result_Match_ReturnsStarsAndRecord()
+    {
+        using var response = await PostResultAsync(new { topic = "mon-an", game = "match", correct = 10, total = 10, mistakes = 1, timeMs = 31_200 });
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<VocabResultResponse>(TestJson.Options);
+        body.ShouldNotBeNull();
+        body.Key.ShouldBe("mon-an/match");
+        body.Stars.ShouldBe(2);
+        body.NewBestStars.ShouldBeTrue();
+        body.NewBestTime.ShouldBeTrue();
+        body.Record.Stars.ShouldBe(2);
+        body.Record.BestTimeMs.ShouldBe(31_200);
+        body.Record.Plays.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Result_WithPreviousRecord_KeepsBest()
+    {
+        using var response = await PostResultAsync(new
+        {
+            topic = "mon-an",
+            game = "write",
+            correct = 3,
+            total = 10,
+            hinted = 2,
+            previous = new { stars = 3, bestTimeMs = (int?)null, plays = 4, lastPlayedAt = "2026-12-01T00:00:00Z" },
+        });
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<VocabResultResponse>(TestJson.Options);
+        body!.Key.ShouldBe("mon-an/write");
+        body.Stars.ShouldBe(1);
+        body.NewBestStars.ShouldBeFalse();
+        body.Record.Stars.ShouldBe(3);
+        body.Record.Plays.ShouldBe(5);
+        (await response.Content.ReadAsStringAsync()).ShouldContain("\"bestTimeMs\":null");
+    }
+
+    [Fact]
+    public async Task Result_FlashcardFullRound_Accepted()
+    {
+        using var response = await PostResultAsync(new { topic = "mon-an", game = "flashcard", correct = 14, total = 15 });
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadFromJsonAsync<VocabResultResponse>(TestJson.Options))!.Stars.ShouldBe(3);
+    }
+
+    public static TheoryData<string> InvalidResults => new()
+    {
+        """{ "topic": "khong-co", "game": "build", "correct": 1, "total": 1 }""",
+        """{ "topic": "mon-an", "game": "ghep-cap", "correct": 1, "total": 1 }""",
+        """{ "topic": "mon-an", "game": "build", "correct": 1, "total": 0 }""",
+        """{ "topic": "mon-an", "game": "build", "correct": 1, "total": 16 }""",
+        """{ "topic": "mon-an", "game": "build", "correct": 6, "total": 5 }""",
+        """{ "topic": "mon-an", "game": "write", "correct": 4, "total": 5, "hinted": 2 }""",
+        """{ "topic": "mon-an", "game": "flashcard", "correct": 3, "total": 5 }""",
+        """{ "topic": "mon-an", "game": "match", "correct": 10, "total": 10 }""",
+        """{ "topic": "mon-an", "game": "match", "correct": 10, "total": 10, "timeMs": 0 }""",
+        """{ "topic": "mon-an", "game": "match", "correct": 10, "total": 10, "timeMs": 1000, "mistakes": -1 }""",
+    };
+
+    [Theory]
+    [MemberData(nameof(InvalidResults))]
+    public async Task Result_Invalid_Returns400(string json)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsync("/api/vocab/result", new StringContent(json, System.Text.Encoding.UTF8, "application/json"));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
 }

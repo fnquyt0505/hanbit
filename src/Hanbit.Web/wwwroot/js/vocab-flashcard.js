@@ -1,6 +1,7 @@
 // Trò 1 — Flashcard (T12.1): lật thẻ tiếng Hàn ↔ nghĩa, "Đã nhớ" bỏ thẻ khỏi lượt, "Chưa nhớ" đưa thẻ về cuối.
 // Không chấm điểm (chỉ tự đánh giá) → logic hàng đợi ở trình duyệt. Dữ liệu: <script type="application/json" id="flashcard-data">.
 import { speak } from './speech.js';
+import { resultState } from './vocab-progress.js';
 
 /** Trộn Fisher–Yates (trả mảng mới). */
 export function shuffle(items, random = Math.random) {
@@ -28,10 +29,11 @@ export function answerCard(queue, missed, remembered) {
 }
 
 document.addEventListener('alpine:init', () => {
-  window.Alpine.data('vocabFlashcard', () => {
+  window.Alpine.data('vocabFlashcard', ({ topic }) => {
     const cards = JSON.parse(document.getElementById('flashcard-data').textContent);
 
     return {
+      ...resultState(),
       cards,
       queue: [],
       missed: new Set(),
@@ -52,6 +54,8 @@ document.addEventListener('alpine:init', () => {
         this.firstTryCount = 0;
         this.flipped = false;
         this.done = false;
+        this.outcome = null;
+        this.saveFailed = false;
       },
       restart() {
         this.start(cards.map((_, i) => i));
@@ -101,6 +105,10 @@ document.addEventListener('alpine:init', () => {
         this.flipped = false;
         if (this.queue.length === 0) {
           this.done = true;
+          if (this.sessionSize === this.cards.length) {
+            // chỉ lượt đủ mọi thẻ mới tính sao (lượt "ôn lại thẻ chưa nhớ" thì không)
+            this.saveResult(topic, 'flashcard', { correct: this.firstTryCount, total: this.sessionSize });
+          }
         }
       },
       say() {
