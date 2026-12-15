@@ -1,4 +1,5 @@
 @{
+    var features = FeatureOptions.Value;
     ViewData["Title"] = "Học tiếng Hàn cho người Việt";
     ViewData["Description"] = "Học tiếng Hàn miễn phí từ bảng chữ Hangul đến sơ cấp: giải thích bằng tiếng Việt, có phát âm, ôn tập đúng lúc. Không cần đăng ký.";
 }
@@ -17,7 +18,14 @@
             </p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
                 <hb-button href="/hangul" size="lg" block="true" data-testid="cta-start">Bắt đầu miễn phí</hb-button>
-                <hb-button href="/learn/beginner" variant="outline" size="lg" block="true">Xem lộ trình</hb-button>
+                @if (features.Lessons)
+                {
+                    <hb-button href="/learn/beginner" variant="outline" size="lg" block="true">Xem lộ trình</hb-button>
+                }
+                else
+                {
+                    <hb-button href="/tu-vung" variant="outline" size="lg" block="true" data-testid="cta-vocab">Ôn từ vựng</hb-button>
+                }
             </div>
         </div>
 
@@ -53,8 +61,16 @@
                         <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5" />
                     </svg>
                 </span>
-                <h3 class="mt-4 text-lg font-semibold">Ôn đúng lúc sắp quên</h3>
-                <p class="mt-2 text-ink-muted">Flashcard lặp lại ngắt quãng: từ khó gặp lại sớm, từ đã thuộc giãn dần — mỗi ngày chỉ vài phút.</p>
+                @if (features.Review)
+                {
+                    <h3 class="mt-4 text-lg font-semibold">Ôn đúng lúc sắp quên</h3>
+                    <p class="mt-2 text-ink-muted">Flashcard lặp lại ngắt quãng: từ khó gặp lại sớm, từ đã thuộc giãn dần — mỗi ngày chỉ vài phút.</p>
+                }
+                else
+                {
+                    <h3 class="mt-4 text-lg font-semibold">Ôn từ vựng bằng trò chơi</h3>
+                    <p class="mt-2 text-ink-muted">Mỗi chủ đề 5 trò: flashcard, ghép cặp tính giờ, nghe và xếp chữ, viết, phát âm — có sao và kỷ lục.</p>
+                }
             </li>
         </ul>
     </section>

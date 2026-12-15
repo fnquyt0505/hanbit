@@ -39,6 +39,7 @@ builder.Services.AddScoped<Hanbit.Application.Reviews.ReviewService>();
 // T7.3: rate limiting /api/*; HTML không mã hóa ký tự tiếng Việt/Hàn thành &#x…; (giảm dung lượng, dễ đọc).
 builder.Services.AddHttpHardening(builder.Configuration);
 builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection(SiteOptions.SectionName));
+builder.Services.Configure<FeatureOptions>(builder.Configuration.GetSection(FeatureOptions.SectionName));
 
 // T7.6: nén Brotli/Gzip cho HTML/JSON động (file tĩnh đã được MapStaticAssets nén sẵn) + nạp sẵn nội dung khi khởi động.
 // An toàn bật cho HTTPS: trang không chứa bí mật/token theo người dùng (chế độ khách, không cookie) → không có rủi ro BREACH.

@@ -1,3 +1,5 @@
+using Hanbit.Web.Hosting;
+
 using Microsoft.AspNetCore.Http;
 
 namespace Hanbit.Web.Models.Shared;
@@ -16,8 +18,11 @@ public enum NavIcon
 /// <summary>Một mục điều hướng chính.</summary>
 /// <param name="Href">Đường dẫn khi bấm.</param>
 /// <param name="ActivePrefix">Mục được đánh dấu "đang ở" khi đường dẫn hiện tại bằng hoặc nằm dưới tiền tố này.</param>
-public sealed record NavItem(string Label, string Href, string ActivePrefix, NavIcon Icon)
+/// <param name="Feature">Tính năng có thể tạm ẩn — tắt thì mục hiện "Sắp ra mắt", không bấm được.</param>
+public sealed record NavItem(string Label, string Href, string ActivePrefix, NavIcon Icon, Feature? Feature = null)
 {
+    public bool IsAvailable(FeatureOptions features) => Feature is not { } feature || features.IsEnabled(feature);
+
     public bool IsActive(PathString path) =>
         path.StartsWithSegments(ActivePrefix, StringComparison.OrdinalIgnoreCase);
 }
@@ -29,9 +34,9 @@ public static class MainNavigation
     [
         new("Tổng quan", "/dashboard", "/dashboard", NavIcon.Dashboard),
         new("Hangul", "/hangul", "/hangul", NavIcon.Hangul),
-        new("Bài học", "/learn", "/learn", NavIcon.Learn),
+        new("Bài học", "/learn", "/learn", NavIcon.Learn, Hosting.Feature.Lessons),
         new("Từ vựng", "/tu-vung", "/tu-vung", NavIcon.Vocab),
-        new("Ôn tập", "/review", "/review", NavIcon.Review),
+        new("Ôn tập", "/review", "/review", NavIcon.Review, Hosting.Feature.Review),
         new("Hồ sơ", "/profile", "/profile", NavIcon.Profile),
     ];
 }
